@@ -6,45 +6,40 @@ import gsap from "gsap";
 
 interface StackCardData {
   id: number;
-  tag: string;
+  number: string;
   title: string;
   description: string;
   image: string;
-  className: string;
 }
 
 const STACK_CARDS: StackCardData[] = [
   {
     id: 1,
-    tag: "The Signature",
-    title: "Barakah Classic",
-    description: "Double smashed patties, aged cheddar, pickles, and secret sauce between a toasted brioche bun. The one that started it all.",
+    number: "01",
+    title: "The BRIM Classic",
+    description: "Double smashed patties, aged cheddar, pickles, house sauce, toasted brioche. The one that started it all.",
     image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1000",
-    className: styles.card1,
   },
   {
     id: 2,
-    tag: "For The Bold",
+    number: "02",
     title: "Smoky Harissa Melt",
-    description: "House harissa mayo, caramelized onions, and a blanket of smoked gouda over a charred smash patty.",
+    description: "House harissa mayo, caramelised onions, and a blanket of smoked gouda over a charred smash patty.",
     image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=1000",
-    className: styles.card2,
   },
   {
     id: 3,
-    tag: "Farm Fresh",
+    number: "03",
     title: "Garden Za'atar Stack",
     description: "Crisp lettuce, heirloom tomato, and a za'atar-spiced patty finished with a lemon-herb drizzle.",
     image: "https://images.unsplash.com/photo-1607013251379-e6eecfffe234?q=80&w=1000",
-    className: styles.card3,
   },
   {
     id: 4,
-    tag: "The Feast",
-    title: "Barakah Stacker Trio",
-    description: "Triple smashed patties, triple cheese, crispy onions, and every sauce on the menu. Bring an appetite.",
+    number: "04",
+    title: "The BRIM Stacker",
+    description: "Triple smashed patties, triple cheese, crispy onions, every sauce on the menu. Bring an appetite.",
     image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?q=80&w=1000",
-    className: styles.card4,
   },
 ];
 
@@ -142,11 +137,7 @@ export default function StackCards() {
   }, []);
 
   return (
-    <section
-      ref={containerRef}
-      className={styles.pinContainer}
-      aria-label="The Barakah Smash Menu"
-    >
+    <section id="section-menu" ref={containerRef} className={styles.pinContainer} aria-label="The BRIM menu">
       <div className={styles.cardsWrapper}>
         {STACK_CARDS.map((card, idx) => (
           <div
@@ -154,20 +145,17 @@ export default function StackCards() {
             ref={(el) => {
               if (el) cardsRef.current[idx] = el;
             }}
-            className={`${styles.card} ${card.className}`}
+            className={styles.card}
           >
-            <img
-              src={card.image}
-              alt=""
-              className={styles.cardImage}
-              loading="lazy"
-            />
+            <img src={card.image} alt="" className={styles.cardImage} loading="lazy" />
             <div className={styles.cardOverlay} />
-            <div className={styles.cardGradient} />
             <div className={styles.cardContent}>
-              <span className={styles.cardTag}>{card.tag}</span>
-              <h2 className={styles.cardTitle}>{card.title}</h2>
-              <p className={styles.cardDescription}>{card.description}</p>
+              <div className={styles.cardMeta}>
+                <span className="type-meta">{card.number}</span>
+                <span className={`${styles.trustTag} trust-tag type-meta`}>100% Halal</span>
+              </div>
+              <h2 className={`${styles.cardTitle} type-heading`}>{card.title}</h2>
+              <p className={`${styles.cardDescription} type-body`}>{card.description}</p>
             </div>
           </div>
         ))}

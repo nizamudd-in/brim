@@ -1,1 +1,1 @@
-export { default, createTimeline } from "./SplitSlider";
+export { default } from "./SplitSlider";

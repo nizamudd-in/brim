@@ -16,43 +16,33 @@ function SealArt({ titleId }: { titleId: string }) {
       role="img"
       aria-labelledby={titleId}
     >
-      <title id={titleId}>Halal certified seal</title>
+      <title id={titleId}>BRIM Burgers — 100% halal</title>
       <defs>
         <path id={`${titleId}-arcTop`} d="M 50,150 A 100,100 0 0 1 250,150" />
         <path id={`${titleId}-arcBottom`} d="M 250,165 A 100,100 0 0 1 50,165" />
       </defs>
 
-      <circle cx="150" cy="150" r="142" fill="var(--color-cream)" />
-      <circle cx="150" cy="150" r="142" fill="none" stroke="var(--color-charcoal)" strokeWidth="4" />
-      <circle cx="150" cy="150" r="122" fill="none" stroke="var(--color-red)" strokeWidth="2.5" strokeDasharray="3 7" />
+      <circle cx="150" cy="150" r="142" fill="var(--color-offwhite)" />
+      <circle cx="150" cy="150" r="142" fill="none" stroke="var(--color-ink)" strokeWidth="4" />
+      <circle cx="150" cy="150" r="120" fill="none" stroke="var(--color-green)" strokeWidth="1.5" strokeDasharray="2 6" />
 
       <text className={styles.sealArcText}>
         <textPath href={`#${titleId}-arcTop`} startOffset="50%" textAnchor="middle">
-          HALAL CERTIFIED
+          BRIM BURGERS
         </textPath>
       </text>
       <text className={styles.sealArcText}>
         <textPath href={`#${titleId}-arcBottom`} startOffset="50%" textAnchor="middle">
-          BARAKAH SMASH
+          100% HALAL
         </textPath>
       </text>
 
-      {/* Crescent + star emblem */}
-      <g transform="translate(150 150)">
-        <circle r="46" fill="none" stroke="var(--color-charcoal)" strokeWidth="2" />
-        <path
-          d="M 10,-34 A 36 36 0 1 0 10,34 A 28 28 0 1 1 10,-34 Z"
-          fill="var(--color-red)"
-        />
-        <path
-          d="M 5 -10 L 10 2 L 23 3 L 12 11 L 15 24 L 5 16 L -5 24 L -2 11 L -13 3 L 0 2 Z"
-          fill="var(--color-mustard)"
-          transform="translate(-2 -2) scale(0.9)"
-        />
-      </g>
-
-      <text x="150" y="230" textAnchor="middle" className={styles.sealCenterText}>
-        100% HALAL
+      <circle cx="150" cy="150" r="52" fill="none" stroke="var(--color-green)" strokeWidth="1.5" />
+      <text x="150" y="140" textAnchor="middle" className={styles.sealArabic}>
+        حلال
+      </text>
+      <text x="150" y="168" textAnchor="middle" className={styles.sealCenterText}>
+        HALAL
       </text>
     </svg>
   );

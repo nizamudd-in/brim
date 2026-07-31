@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Anton, Caveat, Poppins } from "next/font/google";
+import { Anton, Fraunces, Poppins } from "next/font/google";
 import "./globals.css";
 import GSAPProvider from "@/components/common/GSAPProvider";
+import CustomCursor from "@/components/common/CustomCursor";
 
 const anton = Anton({
   variable: "--font-anton",
@@ -9,9 +10,10 @@ const anton = Anton({
   subsets: ["latin"],
 });
 
-const caveat = Caveat({
-  variable: "--font-caveat",
-  weight: ["500", "600", "700"],
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  weight: ["400", "500"],
+  style: ["italic", "normal"],
   subsets: ["latin"],
 });
 
@@ -22,9 +24,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Barakah Smash | Premium Halal Smash Burgers",
+  title: "BRIM Burgers | Smashed Different.",
   description:
-    "A premium halal restaurant experience — flame-charred smash burgers, storytelling scroll, and a journey across the flavors of the world.",
+    "BRIM Burgers — flame-charred halal smash burgers, and a growing UK franchise. Own a BRIM.",
 };
 
 export default function RootLayout({
@@ -34,8 +36,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="no-scrollbar">
-      <body className={`${anton.variable} ${caveat.variable} ${poppins.variable}`}>
+      <body className={`${anton.variable} ${fraunces.variable} ${poppins.variable}`}>
         <GSAPProvider>
+          <CustomCursor />
           {children}
         </GSAPProvider>
       </body>
