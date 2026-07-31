@@ -4,12 +4,11 @@ import React, { createContext, useContext, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
-import { Observer } from "gsap/Observer";
 import Lenis from "lenis";
 
 // Register GSAP plugins globally
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, MotionPathPlugin, Observer);
+  gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 }
 
 interface GSAPContextType {

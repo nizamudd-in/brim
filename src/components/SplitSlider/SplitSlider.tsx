@@ -3,9 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./SplitSlider.module.css";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Observer } from "gsap/Observer";
-import { useGSAPScroll } from "@/components/common/GSAPProvider";
 
 interface PanelData {
   tag: string;
@@ -78,19 +75,21 @@ const PAIRS: PairData[] = [
   },
 ];
 
-const STEP_DURATION = 0.7;
-const FAILSAFE_MS = STEP_DURATION * 1000 + 500; // guarantees the lock can never persist forever
-const RELEASE_NUDGE = 0.65; // fraction of viewport height used to escape the pin
+const STEPS = PAIRS.length - 1; // number of swap transitions (3)
 
 interface PanelProps {
   data: PanelData;
   setRef: (el: HTMLDivElement | null) => void;
-  isFirst: boolean;
+  initialYPercent: number;
 }
 
-function Panel({ data, setRef, isFirst }: PanelProps) {
+function Panel({ data, setRef, initialYPercent }: PanelProps) {
   return (
-    <div ref={setRef} className={styles.card} style={!isFirst ? { opacity: 0, pointerEvents: "none" } : undefined}>
+    <div
+      ref={setRef}
+      className={styles.card}
+      style={initialYPercent !== 0 ? { transform: `translateY(${initialYPercent}%)` } : undefined}
+    >
       <img src={data.image} alt="" className={styles.imageBackground} loading="lazy" />
       <div className={styles.overlay} />
       <div className={styles.cardContent}>
@@ -102,17 +101,62 @@ function Panel({ data, setRef, isFirst }: PanelProps) {
   );
 }
 
-export default function SplitSlider() {
-  const { lenisRef } = useGSAPScroll();
+/**
+ * Pinned, snap-stepped swap timeline driven entirely by native scroll
+ * position via ScrollTrigger's own pin/scrub/snap — no preventDefault, no
+ * Observer, no Lenis.stop(). Each pair transition owns exactly one unit of
+ * timeline time, so label-snap always settles on a fully swapped (or fully
+ * reverted) pair, and the pin releases the instant real scroll crosses its
+ * bounds. This cannot desync from native scrolling the way an
+ * event-hijacking approach can.
+ */
+export const createTimeline = (
+  container: HTMLElement,
+  leftCards: HTMLElement[],
+  rightCards: HTMLElement[]
+) => {
+  gsap.set(leftCards[0], { yPercent: 0, scale: 1 });
+  gsap.set(rightCards[0], { yPercent: 0, scale: 1 });
+  for (let i = 1; i < leftCards.length; i++) {
+    gsap.set(leftCards[i], { yPercent: 100, scale: 1.06 });
+    gsap.set(rightCards[i], { yPercent: -100, scale: 1.06 });
+  }
 
+  const tl = gsap.timeline({
+    defaults: { ease: "none", duration: 1 },
+    scrollTrigger: {
+      trigger: container,
+      start: "top top",
+      end: `+=${STEPS * 100}%`,
+      pin: true,
+      scrub: 1,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      snap: {
+        snapTo: "labels",
+        duration: { min: 0.2, max: 0.5 },
+        ease: "power3.inOut",
+      },
+    },
+  });
+
+  tl.addLabel("pair0", 0);
+  for (let i = 0; i < STEPS; i++) {
+    tl.to(leftCards[i], { yPercent: -100, scale: 0.94 }, i)
+      .to(leftCards[i + 1], { yPercent: 0, scale: 1 }, i)
+      .to(rightCards[i], { yPercent: 100, scale: 0.94 }, i)
+      .to(rightCards[i + 1], { yPercent: 0, scale: 1 }, i)
+      .addLabel(`pair${i + 1}`, i + 1);
+  }
+
+  return tl;
+};
+
+export default function SplitSlider() {
   const containerRef = useRef<HTMLDivElement>(null);
+
   const leftCardsRef = useRef<HTMLDivElement[]>([]);
   const rightCardsRef = useRef<HTMLDivElement[]>([]);
-
-  const currentIndexRef = useRef(0);
-  const animatingRef = useRef(false);
-  const engagedRef = useRef(false);
-  const failsafeTimeoutRef = useRef<number | null>(null);
 
   const [reducedMotion, setReducedMotion] = useState(false);
   const [mediaReady, setMediaReady] = useState(false);
@@ -135,155 +179,11 @@ export default function SplitSlider() {
     if (!container || leftCards.length !== PAIRS.length || rightCards.length !== PAIRS.length) return;
 
     const ctx = gsap.context(() => {
-      const lastIndex = PAIRS.length - 1;
-
-      const clearFailsafe = () => {
-        if (failsafeTimeoutRef.current !== null) {
-          window.clearTimeout(failsafeTimeoutRef.current);
-          failsafeTimeoutRef.current = null;
-        }
-      };
-
-      const engage = (startIndex: number) => {
-        engagedRef.current = true;
-        lenisRef.current?.stop();
-        observer.enable();
-
-        if (currentIndexRef.current !== startIndex) {
-          const prev = currentIndexRef.current;
-          gsap.set(leftCards[prev], { opacity: 0, pointerEvents: "none" });
-          gsap.set(rightCards[prev], { opacity: 0, pointerEvents: "none" });
-          gsap.set([leftCards[startIndex], rightCards[startIndex]], {
-            opacity: 1,
-            pointerEvents: "auto",
-            yPercent: 0,
-            scale: 1,
-          });
-          currentIndexRef.current = startIndex;
-        }
-      };
-
-      const disengage = () => {
-        engagedRef.current = false;
-        observer.disable();
-        clearFailsafe();
-        animatingRef.current = false;
-        lenisRef.current?.start();
-      };
-
-      const stepTo = (nextIndex: number, dir: 1 | -1) => {
-        const cur = currentIndexRef.current;
-        const leftOut = leftCards[cur];
-        const rightOut = rightCards[cur];
-        const leftIn = leftCards[nextIndex];
-        const rightIn = rightCards[nextIndex];
-
-        animatingRef.current = true;
-        // Belt-and-braces: even if onComplete somehow never fires, the
-        // interaction lock always releases on its own — the section can
-        // never trap the user permanently.
-        clearFailsafe();
-        failsafeTimeoutRef.current = window.setTimeout(() => {
-          animatingRef.current = false;
-        }, FAILSAFE_MS);
-
-        gsap.set(leftIn, { yPercent: dir === 1 ? 100 : -100, opacity: 1, scale: 1.06, pointerEvents: "auto" });
-        gsap.set(rightIn, { yPercent: dir === 1 ? -100 : 100, opacity: 1, scale: 1.06, pointerEvents: "auto" });
-
-        gsap
-          .timeline({
-            defaults: { duration: STEP_DURATION, ease: "power3.inOut" },
-            onComplete: () => {
-              clearFailsafe();
-              gsap.set(leftOut, { opacity: 0, pointerEvents: "none" });
-              gsap.set(rightOut, { opacity: 0, pointerEvents: "none" });
-              currentIndexRef.current = nextIndex;
-              animatingRef.current = false;
-            },
-          })
-          .to(leftOut, { yPercent: dir === 1 ? -100 : 100, scale: 0.94 }, 0)
-          .to(leftIn, { yPercent: 0, scale: 1 }, 0)
-          .to(rightOut, { yPercent: dir === 1 ? 100 : -100, scale: 0.94 }, 0)
-          .to(rightIn, { yPercent: 0, scale: 1 }, 0);
-      };
-
-      const releaseForward = () => {
-        disengage();
-        lenisRef.current?.scrollTo(window.scrollY + window.innerHeight * RELEASE_NUDGE, { duration: 0.9 });
-      };
-
-      const releaseBackward = () => {
-        disengage();
-        lenisRef.current?.scrollTo(window.scrollY - window.innerHeight * RELEASE_NUDGE, { duration: 0.9 });
-      };
-
-      const handleGesture = (dir: 1 | -1) => {
-        if (!engagedRef.current || animatingRef.current) return;
-        const cur = currentIndexRef.current;
-        if (dir === 1) {
-          if (cur < lastIndex) stepTo(cur + 1, 1);
-          else releaseForward();
-        } else {
-          if (cur > 0) stepTo(cur - 1, -1);
-          else releaseBackward();
-        }
-      };
-
-      // Observer normalizes wheel/touch/pointer into single deterministic
-      // gestures — starts disabled so it can never intercept scroll outside
-      // this section's pinned window.
-      const observer = Observer.create({
-        target: window,
-        type: "wheel,touch,pointer",
-        wheelSpeed: 1,
-        tolerance: 8,
-        preventDefault: true,
-        onDown: () => handleGesture(1),
-        onUp: () => handleGesture(-1),
-      });
-      observer.disable();
-
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (!engagedRef.current) return;
-        if (e.key === "ArrowDown" || e.key === "PageDown") {
-          e.preventDefault();
-          handleGesture(1);
-        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
-          e.preventDefault();
-          handleGesture(-1);
-        }
-      };
-      window.addEventListener("keydown", onKeyDown);
-
-      ScrollTrigger.create({
-        trigger: container,
-        start: "top top",
-        end: "+=1",
-        pin: true,
-        pinSpacing: true,
-        invalidateOnRefresh: true,
-        onEnter: () => engage(0),
-        onEnterBack: () => engage(lastIndex),
-        onLeave: () => {
-          engagedRef.current = false;
-          observer.disable();
-        },
-        onLeaveBack: () => {
-          engagedRef.current = false;
-          observer.disable();
-        },
-      });
-
-      return () => {
-        window.removeEventListener("keydown", onKeyDown);
-        clearFailsafe();
-        observer.kill();
-        lenisRef.current?.start();
-      };
+      createTimeline(container, leftCards, rightCards);
     }, container);
 
     return () => ctx.revert();
-  }, [mediaReady, reducedMotion, lenisRef]);
+  }, [mediaReady, reducedMotion]);
 
   return (
     <section
@@ -291,7 +191,6 @@ export default function SplitSlider() {
       ref={containerRef}
       className={`${styles.pinContainer} ${reducedMotion ? styles.staticMode : ""}`}
       aria-label="Why BRIM is built different"
-      tabIndex={-1}
     >
       <div className={styles.splitWrapper}>
         <div className={`${styles.column} ${styles.leftColumn}`}>
@@ -299,7 +198,7 @@ export default function SplitSlider() {
             <Panel
               key={`left-${idx}`}
               data={pair.left}
-              isFirst={idx === 0}
+              initialYPercent={idx === 0 ? 0 : 100}
               setRef={(el) => {
                 if (el) leftCardsRef.current[idx] = el;
               }}
@@ -311,7 +210,7 @@ export default function SplitSlider() {
             <Panel
               key={`right-${idx}`}
               data={pair.right}
-              isFirst={idx === 0}
+              initialYPercent={idx === 0 ? 0 : -100}
               setRef={(el) => {
                 if (el) rightCardsRef.current[idx] = el;
               }}

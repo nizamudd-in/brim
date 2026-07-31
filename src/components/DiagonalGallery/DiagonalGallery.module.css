@@ -1,0 +1,172 @@
+.viewport {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--color-ink);
+}
+
+/* Each depth layer is intentionally larger than the viewport so the
+   diagonal travel never reveals an empty edge. */
+.depthLayer {
+  position: absolute;
+  top: -36%;
+  left: -36%;
+  width: 172%;
+  height: 172%;
+  will-change: transform;
+}
+
+.far {
+  z-index: 1;
+}
+
+.mid {
+  z-index: 2;
+}
+
+.near {
+  z-index: 3;
+}
+
+.frame {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+  will-change: transform, opacity;
+}
+
+.frameImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.large {
+  width: 24vw;
+  aspect-ratio: 4 / 5;
+}
+
+.medium {
+  width: 16vw;
+  aspect-ratio: 4 / 5;
+}
+
+.small {
+  width: 11vw;
+  aspect-ratio: 1 / 1;
+}
+
+.portrait {
+  width: 13vw;
+  aspect-ratio: 3 / 4;
+}
+
+.wide {
+  width: 22vw;
+  aspect-ratio: 16 / 9;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: linear-gradient(
+    115deg,
+    rgba(10, 10, 10, 0.82) 0%,
+    rgba(10, 10, 10, 0.35) 40%,
+    rgba(10, 10, 10, 0.15) 65%
+  );
+  pointer-events: none;
+}
+
+.copy {
+  position: absolute;
+  top: 50%;
+  left: clamp(1.5rem, 6vw, 6rem);
+  transform: translateY(-50%);
+  z-index: 5;
+  max-width: 60vw;
+}
+
+.trustTag {
+  color: var(--color-green-bright);
+  margin-bottom: 1.5rem;
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+}
+
+.headline .type-display {
+  color: var(--color-white);
+}
+
+/* Static premium stamp — fixed rotation + fixed drop-shadow, no motion */
+.stamp {
+  position: absolute;
+  bottom: clamp(2rem, 6vw, 5rem);
+  right: clamp(1.5rem, 7vw, 7rem);
+  z-index: 6;
+  width: min(20vw, 260px);
+  height: min(20vw, 260px);
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.stampSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stampArcText {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  fill: var(--color-ink);
+}
+
+.stampArabic {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  fill: var(--color-ink);
+}
+
+.stampCenterText {
+  font-family: var(--font-display);
+  font-size: 18px;
+  fill: var(--color-green);
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 1024px) {
+  .copy {
+    max-width: 70vw;
+  }
+}
+
+@media (max-width: 640px) {
+  .copy {
+    max-width: 85vw;
+    left: 1.5rem;
+    top: 26%;
+  }
+  .stamp {
+    width: min(38vw, 200px);
+    height: min(38vw, 200px);
+    bottom: 2rem;
+    right: 1.25rem;
+  }
+  /* Fewer images on mobile — keep the composition legible at small sizes */
+  .far .frame:nth-child(2),
+  .far .frame:nth-child(3) {
+    display: none;
+  }
+}

@@ -2,7 +2,7 @@ import Navbar from "@/components/Navbar";
 import HeroVideo from "@/components/HeroVideo";
 import SplitSlider from "@/components/SplitSlider";
 import StackCards from "@/components/StackCards";
-import HalalSection from "@/components/HalalSection";
+import DiagonalGallery from "@/components/DiagonalGallery";
 import PlaneReveal from "@/components/PlaneReveal";
 import FranchiseSection from "@/components/FranchiseSection";
 
@@ -13,7 +13,7 @@ export default function Home() {
       <HeroVideo />
       <SplitSlider />
       <StackCards />
-      <HalalSection />
+      <DiagonalGallery />
       <PlaneReveal />
       <FranchiseSection />
     </main>
