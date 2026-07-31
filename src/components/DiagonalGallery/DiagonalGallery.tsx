@@ -13,24 +13,36 @@ interface GalleryImage {
 }
 
 // Background layer — smaller, more muted, drifts the least.
+//
+// NOTE ON COORDINATES: `top`/`left` are percentages of `.depthLayer`, which
+// is deliberately oversized to 172% of the viewport (so diagonal travel
+// never reveals an edge) and offset by -36% to stay centered. That means a
+// naive "80% down the screen" is NOT `top: "80%"` here — this layer's own
+// box is 1.72x the viewport, shifted up-left by 36% of itself. The correct
+// conversion from an intended viewport percentage V to this layer's
+// percentage is: layerPct = (V + 36) / 1.72. Every value below was picked
+// by choosing an intended on-screen position first and running it through
+// that conversion, so the composition actually lands inside the viewport
+// (a previous version skipped this conversion and placed ~half the images
+// off-screen at rest, which read as a blank gap while scrolling).
 const FAR_IMAGES: GalleryImage[] = [
-  { id: "far-1", src: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=500", size: "small", top: "10%", left: "8%" },
-  { id: "far-2", src: "https://images.unsplash.com/photo-1606131731446-5568d87113aa?q=80&w=500", size: "small", top: "76%", left: "12%" },
-  { id: "far-3", src: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=80&w=500", size: "portrait", top: "16%", left: "84%" },
+  { id: "far-1", src: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=500", size: "small", top: "27.9%", left: "26.7%" },
+  { id: "far-2", src: "https://images.unsplash.com/photo-1606131731446-5568d87113aa?q=80&w=500", size: "small", top: "66.3%", left: "29.1%" },
+  { id: "far-3", src: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=80&w=500", size: "portrait", top: "31.4%", left: "70.9%" },
 ];
 
 // Mid layer — the bulk of the composition.
 const MID_IMAGES: GalleryImage[] = [
-  { id: "mid-1", src: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?q=80&w=800", size: "wide", top: "42%", left: "40%" },
-  { id: "mid-2", src: "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=700", size: "portrait", top: "64%", left: "64%" },
-  { id: "mid-3", src: "https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=700", size: "medium", top: "8%", left: "48%" },
-  { id: "mid-4", src: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?q=80&w=700", size: "medium", top: "80%", left: "42%" },
+  { id: "mid-1", src: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?q=80&w=800", size: "wide", top: "44.2%", left: "43.0%" },
+  { id: "mid-2", src: "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=700", size: "portrait", top: "57.0%", left: "57.0%" },
+  { id: "mid-3", src: "https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=700", size: "medium", top: "26.7%", left: "47.7%" },
+  { id: "mid-4", src: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?q=80&w=700", size: "medium", top: "65.1%", left: "44.2%" },
 ];
 
 // Foreground layer — largest, drifts the most, reads closest to the viewer.
 const NEAR_IMAGES: GalleryImage[] = [
-  { id: "near-1", src: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=900", size: "large", top: "30%", left: "18%" },
-  { id: "near-2", src: "https://images.unsplash.com/photo-1607013251379-e6eecfffe234?q=80&w=900", size: "large", top: "58%", left: "72%" },
+  { id: "near-1", src: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=900", size: "large", top: "39.5%", left: "32.6%" },
+  { id: "near-2", src: "https://images.unsplash.com/photo-1607013251379-e6eecfffe234?q=80&w=900", size: "large", top: "53.5%", left: "61.6%" },
 ];
 
 function GalleryLayer({
@@ -93,47 +105,38 @@ export default function DiagonalGallery() {
       const allImages = gsap.utils.toArray<HTMLElement>(`.${styles.frame}`, container);
       gsap.set(allImages, { scale: 0.94, opacity: 0.7 });
 
-      const mm = gsap.matchMedia();
+      // Reduce travel on smaller viewports. A single width check at setup —
+      // not gsap.matchMedia() — which tears down and recreates its own
+      // ScrollTrigger/pin every time a breakpoint is crossed. That teardown
+      // cycle was leaving an orphaned pin-spacer behind (the reserved
+      // scroll space from a still-being-killed prior instance), which is
+      // exactly the extra empty gap between sections that showed up.
+      // ScrollTrigger's own `invalidateOnRefresh` already re-measures pin
+      // geometry correctly on resize; only this multiplier is fixed at
+      // mount, which is an acceptable trade-off other pinned sections in
+      // this app already make.
+      const width = window.innerWidth;
+      const reduce = width <= 640 ? 0.55 : width <= 1024 ? 0.8 : 1;
 
-      mm.add(
-        {
-          isMobile: "(max-width: 640px)",
-          isTablet: "(min-width: 641px) and (max-width: 1024px)",
-          isDesktop: "(min-width: 1025px)",
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: container,
+          start: "top top",
+          end: "+=180%",
+          scrub: 0.6,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
         },
-        (context) => {
-          const { isTablet, isMobile } = context.conditions as {
-            isTablet: boolean;
-            isMobile: boolean;
-            isDesktop: boolean;
-          };
-          const reduce = isMobile ? 0.55 : isTablet ? 0.8 : 1;
+      });
 
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: container,
-              start: "top top",
-              end: "+=180%",
-              scrub: 0.6,
-              pin: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          });
+      layers.forEach(([el, multiplier]) => {
+        const x = travelXPct * multiplier * reduce;
+        const y = travelYPct * multiplier * reduce;
+        tl.fromTo(el, { xPercent: x, yPercent: y }, { xPercent: -x, yPercent: -y, ease: "none" }, 0);
+      });
 
-          layers.forEach(([el, multiplier]) => {
-            const x = travelXPct * multiplier * reduce;
-            const y = travelYPct * multiplier * reduce;
-            tl.fromTo(el, { xPercent: x, yPercent: y }, { xPercent: -x, yPercent: -y, ease: "none" }, 0);
-          });
-
-          tl.to(allImages, { scale: 1, opacity: 1, ease: "none" }, 0);
-
-          return () => tl.scrollTrigger?.kill();
-        }
-      );
-
-      return () => mm.revert();
+      tl.to(allImages, { scale: 1, opacity: 1, ease: "none" }, 0);
     }, container);
 
     return () => ctx.revert();

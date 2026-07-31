@@ -59,46 +59,61 @@ export default function GSAPProvider({ children }: { children: React.ReactNode }
       markers: false,
     });
 
-    // 4. Refresh ScrollTrigger on Font Loading
-    if (document.fonts) {
-      document.fonts.ready.then(() => {
+    // 4. Refresh ScrollTrigger on layout-affecting events, debounced into a
+    // single call, and always preceded by ScrollTrigger.sort().
+    //
+    // Root cause of the "blank gap between sections" bug: ScrollTrigger's
+    // internal refresh measures/re-applies pins in the order their
+    // ScrollTrigger instances were *created*, not their order in the DOM.
+    // SplitSlider's setup runs across two sequential effects (a
+    // reduced-motion check, then the actual gsap.context/ScrollTrigger),
+    // which delays its ScrollTrigger.create() by a tick relative to
+    // sections that do it all in one effect — so it was registered into
+    // GSAP's internal trigger list *after* StackCards and DiagonalGallery,
+    // even though it's earlier in the DOM. On refresh, GSAP measured each
+    // later section's "start" against its predecessor's *reverted*
+    // (unpinned, 900px) height instead of its final pinned/spacer height,
+    // producing pin positions with a stale ~2700px offset baked in —
+    // confirmed by comparing ScrollTrigger.getAll() creation order against
+    // real DOM order, and confirmed fixed by calling ScrollTrigger.sort()
+    // (GSAP's documented remedy for exactly this creation-order-vs-DOM-
+    // order mismatch) before refreshing.
+    let refreshTimeout: ReturnType<typeof setTimeout>;
+    const requestRefresh = () => {
+      clearTimeout(refreshTimeout);
+      refreshTimeout = setTimeout(() => {
+        ScrollTrigger.sort();
         ScrollTrigger.refresh();
-      });
+      }, 150);
+    };
+
+    // Guaranteed pass once every section's own effect has had a chance to
+    // run and register its ScrollTrigger, regardless of font/video timing.
+    requestRefresh();
+
+    if (document.fonts) {
+      document.fonts.ready.then(requestRefresh);
     }
 
-    // 5. Refresh ScrollTrigger on Video Loading & Image Loading
-    const handleMediaLoaded = () => {
-      ScrollTrigger.refresh();
-    };
+    window.addEventListener("load", requestRefresh);
 
-    window.addEventListener("load", handleMediaLoaded);
-
-    // Watch for dynamic video load events
     const videos = document.querySelectorAll("video");
     videos.forEach((video) => {
-      video.addEventListener("loadedmetadata", handleMediaLoaded);
-      video.addEventListener("canplaythrough", handleMediaLoaded);
+      video.addEventListener("loadedmetadata", requestRefresh);
+      video.addEventListener("canplaythrough", requestRefresh);
     });
 
-    // 6. Handle Resizing
-    let resizeTimeout: NodeJS.Timeout;
-    const handleResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        ScrollTrigger.refresh();
-      }, 250); // Debounce refresh for performance
-    };
-
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", requestRefresh);
 
     // Cleanup on unmount
     return () => {
-      window.removeEventListener("load", handleMediaLoaded);
-      window.removeEventListener("resize", handleResize);
+      clearTimeout(refreshTimeout);
+      window.removeEventListener("load", requestRefresh);
+      window.removeEventListener("resize", requestRefresh);
 
       videos.forEach((video) => {
-        video.removeEventListener("loadedmetadata", handleMediaLoaded);
-        video.removeEventListener("canplaythrough", handleMediaLoaded);
+        video.removeEventListener("loadedmetadata", requestRefresh);
+        video.removeEventListener("canplaythrough", requestRefresh);
       });
 
       gsap.ticker.remove(updateTicker);
