@@ -1,0 +1,149 @@
+.pinContainer {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--color-charcoal-deep);
+}
+
+.cardsWrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  transform-origin: center bottom;
+  will-change: transform, filter;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Card backgrounds & styles */
+.cardImage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  opacity: 0.55;
+  filter: saturate(1.2);
+}
+
+.cardOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-charcoal-deep);
+  opacity: 0; /* Animated to create depth dimming */
+  z-index: 2;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.cardGradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle at center,
+    transparent 0%,
+    rgba(16, 11, 9, 0.92) 100%
+  );
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cardContent {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  max-width: 800px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cardTag {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.4rem 1.4rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(245, 232, 208, 0.2);
+  background: rgba(245, 232, 208, 0.05);
+  margin-bottom: 2rem;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--color-cream);
+  margin-bottom: 1.5rem;
+}
+
+.cardDescription {
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  color: var(--color-cream-soft);
+  max-width: 600px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* Individual card accent classes */
+.card1 {
+  background-color: #241a15;
+  z-index: 1;
+}
+.card1 .cardTag {
+  color: var(--color-mustard-light);
+  border-color: rgba(255, 207, 92, 0.35);
+}
+
+.card2 {
+  background-color: #2a1712;
+  z-index: 2;
+}
+.card2 .cardTag {
+  color: #ff9b6a;
+  border-color: rgba(255, 155, 106, 0.35);
+}
+
+.card3 {
+  background-color: #1c2016;
+  z-index: 3;
+}
+.card3 .cardTag {
+  color: #b7d38a;
+  border-color: rgba(183, 211, 138, 0.35);
+}
+
+.card4 {
+  background-color: #2a1416;
+  z-index: 4;
+}
+.card4 .cardTag {
+  color: #ff8f87;
+  border-color: rgba(179, 36, 31, 0.4);
+}

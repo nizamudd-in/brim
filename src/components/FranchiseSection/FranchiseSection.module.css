@@ -1,0 +1,207 @@
+.section {
+  position: relative;
+  width: 100%;
+  padding: clamp(5rem, 10vw, 9rem) clamp(1.5rem, 6vw, 6rem);
+}
+
+.reveal {
+  will-change: transform, opacity;
+}
+
+.intro {
+  max-width: 46rem;
+  margin-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+.intro > span {
+  color: var(--color-ink);
+  opacity: 0.55;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.introHeading {
+  color: var(--color-ink);
+  margin-bottom: 1.25rem;
+}
+
+.introBody {
+  color: var(--color-ink);
+  opacity: 0.75;
+  max-width: 42ch;
+}
+
+/* Stats */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  padding: clamp(2rem, 5vw, 3.5rem) 0;
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+  margin-bottom: clamp(3rem, 6vw, 4.5rem);
+}
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.statNumber {
+  color: var(--color-ink);
+  font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+}
+
+.statLabel {
+  color: var(--color-ink);
+  opacity: 0.55;
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Marquee */
+.marquee {
+  margin-bottom: clamp(4rem, 8vw, 6rem);
+}
+
+.marqueeItem {
+  color: var(--color-ink);
+  opacity: 0.4;
+  padding: 0 2.5rem;
+  white-space: nowrap;
+}
+
+/* Why BRIM cards */
+.whyHeading {
+  color: var(--color-ink);
+  margin-bottom: 2rem;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .cardsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--color-white);
+  border: 1px solid rgba(10, 10, 10, 0.1);
+  border-radius: 1rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card > span:first-child {
+  color: var(--color-green);
+}
+
+.cardTitle {
+  color: var(--color-ink);
+}
+
+.cardDesc {
+  color: var(--color-ink);
+  opacity: 0.72;
+}
+
+.supportList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.supportList li {
+  color: var(--color-ink);
+  opacity: 0.78;
+  padding-left: 1.1rem;
+  position: relative;
+}
+
+.supportList li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-green-bright);
+}
+
+/* Final CTA */
+.finalCta {
+  margin-top: clamp(4rem, 9vw, 7rem);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.finalCta .type-display {
+  color: var(--color-ink);
+}
+
+.finalCtaBody {
+  color: var(--color-ink);
+  opacity: 0.7;
+  margin: 1.25rem 0 2.5rem;
+  max-width: 40ch;
+}
+
+.ctaBorder {
+  position: relative;
+  display: inline-block;
+  padding: 3px;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, var(--color-green-bright), rgba(46, 143, 86, 0) 55%, var(--color-green-bright));
+  animation: rotateBorder 3.5s linear infinite;
+}
+
+@keyframes rotateBorder {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ctaButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 1.1rem 2.75rem;
+  border-radius: 9999px;
+  border: none;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctaBorder {
+    animation: none;
+  }
+}
