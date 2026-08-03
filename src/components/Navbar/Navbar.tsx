@@ -43,7 +43,7 @@ export default function Navbar() {
         aria-label="BRIM Burgers — back to top"
         data-cursor-hover
       >
-        BRIM
+        <img src="/images/brim-logo.png" alt="BRIM" className={styles.wordmarkImage} />
       </button>
 
       <ul className={styles.links}>

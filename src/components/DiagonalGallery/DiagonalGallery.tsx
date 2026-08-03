@@ -164,35 +164,7 @@ export default function DiagonalGallery() {
           above the moving gallery and stays put while the photography
           drifts diagonally behind it. */}
       <div className={styles.stamp} aria-hidden="true">
-        <svg viewBox="0 0 300 300" className={styles.stampSvg} role="img" aria-label="BRIM Burgers — 100% halal">
-          <defs>
-            <path id="stampArcTop" d="M 50,150 A 100,100 0 0 1 250,150" />
-            <path id="stampArcBottom" d="M 250,165 A 100,100 0 0 1 50,165" />
-          </defs>
-
-          <circle cx="150" cy="150" r="142" fill="var(--color-offwhite)" />
-          <circle cx="150" cy="150" r="142" fill="none" stroke="var(--color-ink)" strokeWidth="4" />
-          <circle cx="150" cy="150" r="120" fill="none" stroke="var(--color-green)" strokeWidth="1.5" strokeDasharray="2 6" />
-
-          <text className={styles.stampArcText}>
-            <textPath href="#stampArcTop" startOffset="50%" textAnchor="middle">
-              BRIM BURGERS
-            </textPath>
-          </text>
-          <text className={styles.stampArcText}>
-            <textPath href="#stampArcBottom" startOffset="50%" textAnchor="middle">
-              100% HALAL
-            </textPath>
-          </text>
-
-          <circle cx="150" cy="150" r="52" fill="none" stroke="var(--color-green)" strokeWidth="1.5" />
-          <text x="150" y="140" textAnchor="middle" className={styles.stampArabic}>
-            حلال
-          </text>
-          <text x="150" y="168" textAnchor="middle" className={styles.stampCenterText}>
-            HALAL
-          </text>
-        </svg>
+        <img src="/images/halal-badge.png" alt="BRIM Burgers — 100% halal" className={styles.stampSvg} />
       </div>
     </section>
   );

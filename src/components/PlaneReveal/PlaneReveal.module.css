@@ -67,7 +67,17 @@
   z-index: 4;
   pointer-events: none;
   will-change: transform;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+  width: clamp(46px, 6vw, 84px);
+  height: clamp(50px, 6.6vw, 92px);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28));
+}
+
+.planeImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .planeShadow {

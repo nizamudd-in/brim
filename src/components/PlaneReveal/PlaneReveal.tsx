@@ -102,7 +102,7 @@ export const createTimeline = (
     },
   });
 
-  tl.to(plane, { motionPath: { path, autoRotate: true, align: path, alignOrigin: [0.5, 0.5] }, duration: 5, ease: "none" }, 0)
+  tl.to(plane, { motionPath: { path, autoRotate: 90, align: path, alignOrigin: [0.5, 0.5] }, duration: 5, ease: "none" }, 0)
     .to(shadow, { motionPath: { path, autoRotate: false, align: path, alignOrigin: [0.5, 0.5] }, duration: 5, ease: "none" }, 0)
     .to(progressPath, { strokeDashoffset: 0, duration: 5, ease: "none" }, 0);
 
@@ -209,9 +209,7 @@ export default function PlaneReveal() {
       <div ref={shadowRef} className={styles.planeShadow} aria-hidden="true" />
 
       <div ref={planeRef} className={styles.plane} aria-hidden="true">
-        <svg width="46" height="46" viewBox="0 0 40 40" fill="none">
-          <path d="M 5,20 L 35,5 L 20,35 L 18,22 Z" fill="var(--color-ink)" stroke="var(--color-offwhite)" strokeWidth="1.5" strokeLinejoin="round" />
-        </svg>
+        <img src="/images/airplane.png" alt="" className={styles.planeImage} />
       </div>
 
       {CITIES.map((city, idx) => (
