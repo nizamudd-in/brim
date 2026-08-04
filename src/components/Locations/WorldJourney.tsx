@@ -12,20 +12,35 @@ const SEGMENT = 600;
 const VIEWBOX_W = N * SEGMENT;
 const VIEWBOX_H = 1000;
 
-// Smooth wave through each city's anchor point (center of its segment),
-// alternating high/low so the striped path reads as a continuous flight.
-// Starts low (700) and away from the fixed heading in the top-left, so the
-// path/plane never crosses that text at the very start of the scroll.
-const PATH_D = JOURNEY_STOPS.map((_, i) => {
-  const x = i * SEGMENT + SEGMENT / 2;
-  const y = i % 2 === 0 ? 700 : 300;
-  if (i === 0) return `M ${x - 200},${y}`;
-  const prevX = (i - 1) * SEGMENT + SEGMENT / 2;
-  const prevY = (i - 1) % 2 === 0 ? 700 : 300;
-  const c1x = prevX + SEGMENT * 0.35;
-  const c2x = x - SEGMENT * 0.35;
-  return `C ${c1x},${prevY} ${c2x},${y} ${x},${y}`;
-}).join(" ") + ` L ${VIEWBOX_W - 100},${(N - 1) % 2 === 0 ? 700 : 300}`;
+// The path must stay flat across each city's photo (left ~7-34% of its
+// panel) and card (right ~66-90%) so it never crosses that artwork — it
+// only ever curves through the narrow gap that spans from one city's card
+// to the next city's photo, which straddles the panel boundary and is
+// otherwise empty. Within that gap, horizontal-tangent control points on
+// both ends keep the flat-to-curve and curve-to-flat joins kink-free, so
+// it still reads as one continuous, elegant S-curve rather than a series
+// of straight diagonals — it's just that the "S" happens between cities
+// instead of across them.
+const FLAT_START = 30; // just past the photo's right edge
+const FLAT_END = 570; // just before the next panel's photo starts
+const TRANS_CTRL = 45;
+const laneY = (i: number) => (i % 2 === 0 ? 620 : 380); // starts low, clear of the heading
+
+const PATH_D = (() => {
+  const parts: string[] = [`M ${FLAT_START},${laneY(0)}`];
+  for (let i = 0; i < N; i++) {
+    const base = i * SEGMENT;
+    const y = laneY(i);
+    parts.push(`L ${base + FLAT_END},${y}`);
+    if (i < N - 1) {
+      const yNext = laneY(i + 1);
+      const c1x = base + FLAT_END + TRANS_CTRL;
+      const c2x = (i + 1) * SEGMENT + FLAT_START - TRANS_CTRL;
+      parts.push(`C ${c1x},${y} ${c2x},${yNext} ${(i + 1) * SEGMENT + FLAT_START},${yNext}`);
+    }
+  }
+  return parts.join(" ");
+})();
 
 export default function WorldJourney() {
   const pinRef = useRef<HTMLElement>(null);
@@ -69,7 +84,7 @@ export default function WorldJourney() {
           start: "top top",
           end: () => "+=" + window.innerHeight * (N - 1) * 1.15,
           pin: true,
-          scrub: 1,
+          scrub: 1.35,
           snap: 1 / (N - 1),
           invalidateOnRefresh: true,
           onUpdate: (self) => setActiveIndex(Math.round(self.progress * (N - 1))),
@@ -187,16 +202,18 @@ export default function WorldJourney() {
           aria-hidden="true"
         >
           <defs>
-            <pattern id="brimStripe" width="42" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="42" height="42" fill="#f4f1ea" />
-              <rect width="21" height="42" fill="#0a0a0a" />
+            <pattern id="brimStripe" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="30" height="30" fill="#f4f1ea" />
+              <rect width="15" height="30" fill="#0a0a0a" />
             </pattern>
           </defs>
           <path ref={pathRef} d={PATH_D} className={styles.flightPath} />
         </svg>
 
         <div ref={planeRef} className={styles.plane} aria-hidden="true">
-          <img src="/images/airplane.png" alt="" className={styles.planeImage} />
+          <div className={styles.planeFloat}>
+            <img src="/images/airplane.png" alt="" className={styles.planeImage} />
+          </div>
         </div>
 
         {JOURNEY_STOPS.map((stop, i) => (

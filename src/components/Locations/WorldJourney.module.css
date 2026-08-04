@@ -90,6 +90,9 @@
   will-change: transform;
 }
 
+/* Layer order (back to front): background < flight path < panel content
+   (photo/card/review) < plane. The plane always wins; the striped path
+   always loses, to every piece of real content. */
 .flightSvg {
   position: absolute;
   inset: 0;
@@ -102,22 +105,26 @@
 .flightPath {
   fill: none;
   stroke: url(#brimStripe);
-  stroke-width: 110;
+  stroke-width: 70;
   stroke-linecap: round;
-  opacity: 0.92;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5));
+  opacity: 0.85;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
 }
 
 .plane {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 3;
-  width: clamp(70px, 6vw, 110px);
+  z-index: 5;
+  width: clamp(126px, 10.8vw, 200px);
   height: auto;
   transform-origin: 50% 50%;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
   pointer-events: none;
+}
+
+.planeFloat {
+  animation: planeFloat 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55));
 }
 
 .planeImage {
@@ -127,8 +134,20 @@
   object-fit: contain;
 }
 
+@keyframes planeFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
 /* ---------------------------------------------------------------- */
-/* City panel                                                         */
+/* City panel — fixed left / center / right composition, consistent   */
+/* across every destination: photo left, flight path + plane through  */
+/* the center gap, card + review on the right.                        */
 /* ---------------------------------------------------------------- */
 
 .panel {
@@ -139,13 +158,16 @@
   z-index: 2;
 }
 
+/* Starts at 28% — clear of the fixed heading column (max-width 26rem plus
+   its left offset tops out around 25% of viewport width) so the photo
+   never sits behind that text, at any viewport size. */
 .photo {
   position: absolute;
   top: 50%;
-  left: 34%;
-  width: min(38vw, 560px);
+  left: 28%;
+  width: min(23vw, 380px);
   aspect-ratio: 4 / 5;
-  transform: translate(-50%, -55%);
+  transform: translateY(-50%);
   border-radius: 1.5rem;
   overflow: hidden;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
@@ -160,9 +182,10 @@
 
 .cardWrap {
   position: absolute;
-  top: 58%;
-  left: 58%;
-  width: min(30vw, 420px);
+  top: 50%;
+  left: 70%;
+  width: min(22vw, 360px);
+  transform: translateY(-50%);
 }
 
 .card {
@@ -284,8 +307,9 @@
 
 .review {
   position: absolute;
-  top: 30%;
-  left: 62%;
+  top: 16%;
+  left: 70%;
+  z-index: 4;
   max-width: 15rem;
   background: var(--color-offwhite);
   border-radius: 1rem;
@@ -354,6 +378,7 @@
   top: auto;
   left: auto;
   width: 100%;
+  transform: none;
 }
 
 @media (max-width: 640px) {
