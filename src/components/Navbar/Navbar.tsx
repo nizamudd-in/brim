@@ -1,20 +1,23 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./Navbar.module.css";
 import MagneticButton from "@/components/common/MagneticButton";
 
 const LINKS = [
-  { label: "Menu", target: "section-menu" },
-  { label: "Halal", target: "section-halal" },
-  { label: "Locations", target: "section-locations" },
-  { label: "Franchise", target: "section-franchise" },
+  { label: "Menu", href: "/menu" },
+  { label: "Halal", href: "/halal" },
+  { label: "Restaurant Locator", href: "/locations" },
+  { label: "Franchising", href: "/franchise" },
 ];
 
 export default function Navbar() {
   const navRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const nav = navRef.current;
@@ -31,40 +34,36 @@ export default function Navbar() {
     return () => ctx.revert();
   }, []);
 
-  const scrollToId = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const handleLogoClick = (e: React.MouseEvent) => {
+    if (pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
     <nav ref={navRef} className={styles.nav}>
-      <button
+      <Link
+        href="/"
         className={styles.wordmark}
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onClick={handleLogoClick}
         aria-label="BRIM Burgers — back to top"
         data-cursor-hover
       >
         <img src="/images/brim-logo.png" alt="BRIM" className={styles.wordmarkImage} />
-      </button>
+      </Link>
 
       <ul className={styles.links}>
         {LINKS.map((link) => (
-          <li key={link.target}>
-            <button
-              className={`${styles.link} link-underline`}
-              onClick={() => scrollToId(link.target)}
-              data-cursor-hover
-            >
+          <li key={link.href}>
+            <Link href={link.href} className={`${styles.link} link-underline`} data-cursor-hover>
               {link.label}
-            </button>
+            </Link>
           </li>
         ))}
       </ul>
 
-      <MagneticButton
-        className={styles.cta}
-        onClick={() => scrollToId("section-franchise")}
-        ariaLabel="Own a BRIM franchise"
-      >
+      <MagneticButton className={styles.cta} as="a" href="/franchise" ariaLabel="Own a BRIM franchise">
         Own a BRIM
       </MagneticButton>
     </nav>

@@ -3,6 +3,7 @@ import { Anton, Fraunces, Poppins } from "next/font/google";
 import "./globals.css";
 import GSAPProvider from "@/components/common/GSAPProvider";
 import CustomCursor from "@/components/common/CustomCursor";
+import Navbar from "@/components/Navbar";
 
 const anton = Anton({
   variable: "--font-anton",
@@ -39,6 +40,7 @@ export default function RootLayout({
       <body className={`${anton.variable} ${fraunces.variable} ${poppins.variable}`}>
         <GSAPProvider>
           <CustomCursor />
+          <Navbar />
           {children}
         </GSAPProvider>
       </body>

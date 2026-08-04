@@ -1,0 +1,268 @@
+.page {
+  background-color: var(--color-ink);
+}
+
+.eyebrow {
+  color: var(--color-green-bright);
+  margin-bottom: 1.25rem;
+}
+
+.sectionTitle {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  color: var(--color-offwhite);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero                                                               */
+/* ---------------------------------------------------------------- */
+
+.hero {
+  padding: clamp(9rem, 14vw, 12rem) clamp(1.5rem, 6vw, 6rem) clamp(4rem, 8vw, 6rem);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+}
+
+.heroTitle {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: 1rem;
+}
+
+.heroTitle span {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(3.25rem, 7.5vw, 6.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+}
+
+.heroCopy {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.8;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.6;
+  max-width: 34rem;
+  margin-top: 1.75rem;
+}
+
+.heroBadge {
+  display: flex;
+  justify-content: center;
+}
+
+.heroBadgeImg {
+  width: auto;
+  height: clamp(280px, 24vw, 420px);
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55));
+}
+
+/* ---------------------------------------------------------------- */
+/* Process                                                            */
+/* ---------------------------------------------------------------- */
+
+.process {
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 6vw, 6rem);
+  border-top: 1px solid var(--border-color);
+}
+
+.stepGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.step {
+  opacity: 0;
+  transform: translateY(28px);
+  border-top: 1px solid var(--border-color);
+  padding-top: 1.5rem;
+}
+
+.stepNumber {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-green-bright);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+}
+
+.stepTitle {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  color: var(--color-offwhite);
+  font-size: 1.35rem;
+  margin-top: 0.85rem;
+}
+
+.stepCopy {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.7;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin-top: 0.75rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Editorial split                                                    */
+/* ---------------------------------------------------------------- */
+
+.editorial {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 6vw, 6rem);
+  border-top: 1px solid var(--border-color);
+}
+
+.editorialImage {
+  aspect-ratio: 4 / 5;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.editorialImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.editorialTitle {
+  color: var(--color-offwhite);
+  margin-top: 0.5rem;
+}
+
+.editorialBody {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.75;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.65;
+  margin-top: 1.5rem;
+  max-width: 30rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Certification                                                      */
+/* ---------------------------------------------------------------- */
+
+.cert {
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 6vw, 6rem);
+  border-top: 1px solid var(--border-color);
+}
+
+.certGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.certCard {
+  background: var(--color-ink-soft);
+  border-radius: 1rem;
+  padding: clamp(1.5rem, 2.5vw, 2.25rem);
+}
+
+.certCardTitle {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  color: var(--color-offwhite);
+  font-size: 1.2rem;
+}
+
+.certCardBody {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.7;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-top: 0.85rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Closing                                                            */
+/* ---------------------------------------------------------------- */
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2rem;
+  padding: clamp(5rem, 10vw, 8rem) clamp(1.5rem, 6vw, 6rem);
+  border-top: 1px solid var(--border-color);
+}
+
+.closingTitle {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  color: var(--color-offwhite);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.closingLink {
+  display: inline-flex;
+  background: var(--color-offwhite);
+  color: var(--color-ink);
+  border-radius: 9999px;
+  padding: 0.9rem 2.25rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.closingLink:hover {
+  background: var(--color-green-bright);
+  color: var(--color-white);
+}
+
+@media (max-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+  }
+  .heroBadge {
+    order: -1;
+  }
+  .stepGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .editorial {
+    grid-template-columns: 1fr;
+  }
+  .certGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .stepGrid {
+    grid-template-columns: 1fr;
+  }
+}
