@@ -38,6 +38,7 @@ export default function MagneticButton({
 
     const setX = gsap.quickTo(el, "x", { duration: 0.45, ease: "power3.out" });
     const setY = gsap.quickTo(el, "y", { duration: 0.45, ease: "power3.out" });
+    const setScale = gsap.quickTo(el, "scale", { duration: 0.4, ease: "power3.out" });
 
     const handleMove = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
@@ -47,16 +48,21 @@ export default function MagneticButton({
       setY(relY * strength);
     };
 
+    const handleEnter = () => setScale(1.045);
+
     const handleLeave = () => {
       setX(0);
       setY(0);
+      setScale(1);
     };
 
     el.addEventListener("mousemove", handleMove);
+    el.addEventListener("mouseenter", handleEnter);
     el.addEventListener("mouseleave", handleLeave);
 
     return () => {
       el.removeEventListener("mousemove", handleMove);
+      el.removeEventListener("mouseenter", handleEnter);
       el.removeEventListener("mouseleave", handleLeave);
     };
   }, [strength]);

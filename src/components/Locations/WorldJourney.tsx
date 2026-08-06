@@ -12,35 +12,84 @@ const SEGMENT = 600;
 const VIEWBOX_W = N * SEGMENT;
 const VIEWBOX_H = 1000;
 
-// The path must stay flat across each city's photo (left ~7-34% of its
-// panel) and card (right ~66-90%) so it never crosses that artwork — it
-// only ever curves through the narrow gap that spans from one city's card
-// to the next city's photo, which straddles the panel boundary and is
-// otherwise empty. Within that gap, horizontal-tangent control points on
-// both ends keep the flat-to-curve and curve-to-flat joins kink-free, so
-// it still reads as one continuous, elegant S-curve rather than a series
-// of straight diagonals — it's just that the "S" happens between cities
-// instead of across them.
-const FLAT_START = 30; // just past the photo's right edge
-const FLAT_END = 570; // just before the next panel's photo starts
-const TRANS_CTRL = 45;
-const laneY = (i: number) => (i % 2 === 0 ? 620 : 380); // starts low, clear of the heading
+// One continuous, elegantly waving centerline. The burger photo and card
+// are allowed to overlap this ribbon naturally (they sit above it in
+// z-index), so the only hard constraint is clearing the fixed heading —
+// the low start keeps it well below that text.
+const WAVE_SPACING = 450;
+const WAVE_AMPLITUDE = 150; // total swing is 2x this, centered on 500
+const laneY = (i: number) => 500 + (i % 2 === 0 ? WAVE_AMPLITUDE : -WAVE_AMPLITUDE);
 
 const PATH_D = (() => {
-  const parts: string[] = [`M ${FLAT_START},${laneY(0)}`];
-  for (let i = 0; i < N; i++) {
-    const base = i * SEGMENT;
-    const y = laneY(i);
-    parts.push(`L ${base + FLAT_END},${y}`);
-    if (i < N - 1) {
-      const yNext = laneY(i + 1);
-      const c1x = base + FLAT_END + TRANS_CTRL;
-      const c2x = (i + 1) * SEGMENT + FLAT_START - TRANS_CTRL;
-      parts.push(`C ${c1x},${y} ${c2x},${yNext} ${(i + 1) * SEGMENT + FLAT_START},${yNext}`);
-    }
+  const anchors = Math.ceil(VIEWBOX_W / WAVE_SPACING) + 1;
+  const pts = Array.from({ length: anchors }, (_, i) => ({ x: i * WAVE_SPACING, y: laneY(i) }));
+  pts[0].y = 700; // first anchor starts low, clear of the pinned heading
+  const ctrl = WAVE_SPACING * 0.5;
+  const parts = [`M ${pts[0].x},${pts[0].y}`];
+  for (let i = 1; i < pts.length; i++) {
+    const prev = pts[i - 1];
+    const cur = pts[i];
+    parts.push(`C ${prev.x + ctrl},${prev.y} ${cur.x - ctrl},${cur.y} ${cur.x},${cur.y}`);
   }
   return parts.join(" ");
 })();
+
+// ---------------------------------------------------------------------
+// Ribbon rendering: instead of stroking the centerline with a fixed-angle
+// stripe pattern (which stays flat while the path curves under it), each
+// diagonal band is built as its own parallelogram in the ribbon's local
+// (length, width) space, then mapped into screen space by sampling the
+// *rendered* path's actual point + tangent at each corner's length value.
+// Consecutive bands share an edge exactly (same length value, same width
+// offset), so the tiling is seamless and the stripes bend with the curve
+// because they're built from it, not overlaid on top of it.
+// ---------------------------------------------------------------------
+const RIBBON_WIDTH = 50; // 90-110px target
+const STRIPE_PERIOD = 26;
+
+interface Stripe {
+  points: string;
+  fill: string;
+}
+
+function buildRibbon(pathEl: SVGPathElement): { stripes: Stripe[]; capStart: { x: number; y: number }; capEnd: { x: number; y: number } } {
+  const total = pathEl.getTotalLength();
+  const half = RIBBON_WIDTH / 2;
+  const EPS = 1.5;
+
+  const frameAt = (len: number) => {
+    const clamped = Math.max(0, Math.min(total, len));
+    const p = pathEl.getPointAtLength(clamped);
+    const p1 = pathEl.getPointAtLength(Math.max(0, clamped - EPS));
+    const p2 = pathEl.getPointAtLength(Math.min(total, clamped + EPS));
+    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    return { x: p.x, y: p.y, nx: -Math.sin(angle), ny: Math.cos(angle) };
+  };
+
+  const screenPoint = (u: number, v: number) => {
+    const f = frameAt(u);
+    return { x: f.x + f.nx * v, y: f.y + f.ny * v };
+  };
+
+  const kMin = Math.floor(-half / STRIPE_PERIOD) - 1;
+  const kMax = Math.ceil((total + half) / STRIPE_PERIOD) + 1;
+
+  const stripes: Stripe[] = [];
+  for (let k = kMin; k <= kMax; k++) {
+    const a = screenPoint(k * STRIPE_PERIOD + half, -half);
+    const b = screenPoint(k * STRIPE_PERIOD - half, half);
+    const c = screenPoint((k + 1) * STRIPE_PERIOD - half, half);
+    const d = screenPoint((k + 1) * STRIPE_PERIOD + half, -half);
+    stripes.push({
+      points: `${a.x},${a.y} ${b.x},${b.y} ${c.x},${c.y} ${d.x},${d.y}`,
+      fill: ((k % 2) + 2) % 2 === 0 ? "#ffffff" : "#000000",
+    });
+  }
+
+  const start = pathEl.getPointAtLength(0);
+  const end = pathEl.getPointAtLength(total);
+  return { stripes, capStart: start, capEnd: end };
+}
 
 export default function WorldJourney() {
   const pinRef = useRef<HTMLElement>(null);
@@ -51,6 +100,19 @@ export default function WorldJourney() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [simpleMode, setSimpleMode] = useState<boolean | null>(null);
+  const [stripes, setStripes] = useState<Stripe[]>([]);
+  const [caps, setCaps] = useState<{ start: { x: number; y: number }; end: { x: number; y: number } } | null>(null);
+
+  // The ribbon is static (per spec — only the plane moves), so this only
+  // needs to run once the path is in the DOM, not on every scroll tick.
+  useEffect(() => {
+    if (simpleMode !== false) return;
+    const path = pathRef.current;
+    if (!path) return;
+    const { stripes: built, capStart, capEnd } = buildRibbon(path);
+    setStripes(built);
+    setCaps({ start: capStart, end: capEnd });
+  }, [simpleMode]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 900px)");
@@ -201,18 +263,24 @@ export default function WorldJourney() {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <defs>
-            <pattern id="brimStripe" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="30" height="30" fill="#f4f1ea" />
-              <rect width="15" height="30" fill="#0a0a0a" />
-            </pattern>
-          </defs>
-          <path ref={pathRef} d={PATH_D} className={styles.flightPath} />
+          {/* Invisible — exists only as the geometry source for the ribbon
+              sampling below and for the plane's MotionPathPlugin tween. */}
+          <path ref={pathRef} d={PATH_D} fill="none" stroke="none" />
+
+          <g className={styles.ribbonGroup}>
+            {caps && stripes[0] && <circle cx={caps.start.x} cy={caps.start.y} r={RIBBON_WIDTH / 2} fill={stripes[0].fill} />}
+            {caps && stripes[stripes.length - 1] && (
+              <circle cx={caps.end.x} cy={caps.end.y} r={RIBBON_WIDTH / 2} fill={stripes[stripes.length - 1].fill} />
+            )}
+            {stripes.map((s, i) => (
+              <polygon key={i} points={s.points} fill={s.fill} />
+            ))}
+          </g>
         </svg>
 
         <div ref={planeRef} className={styles.plane} aria-hidden="true">
           <div className={styles.planeFloat}>
-            <img src="/images/airplane.png" alt="" className={styles.planeImage} />
+            <img src="/images/locator.png" alt="" className={styles.planeImage} />
           </div>
         </div>
 

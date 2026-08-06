@@ -1,0 +1,71 @@
+.bestSellers {
+  position: relative;
+  padding: clamp(3rem, 6vw, 5rem) 0 clamp(3.5rem, 6vw, 5.5rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.header {
+  padding: 0 clamp(1.5rem, 6vw, 6rem);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.eyebrow {
+  display: block;
+  color: var(--menu-accent, #ff6b00);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  margin-bottom: 0.6rem;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.viewport {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 clamp(1.5rem, 6vw, 6rem),
+    #000 calc(100% - clamp(1.5rem, 6vw, 6rem)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 clamp(1.5rem, 6vw, 6rem),
+    #000 calc(100% - clamp(1.5rem, 6vw, 6rem)),
+    transparent 100%
+  );
+}
+
+.track {
+  display: flex;
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  width: max-content;
+  padding: 0.75rem clamp(1.5rem, 6vw, 6rem) 1.5rem;
+}
+
+.item {
+  flex: 0 0 auto;
+  width: min(70vw, 300px);
+  scroll-snap-align: center;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.itemActive {
+  transform: scale(1.06);
+  z-index: 1;
+}

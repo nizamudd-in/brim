@@ -3,32 +3,82 @@
      fades in once the hero scrolls out (see CategoryNav's .sticky) — both
      are removed from document flow, so this padding is what stops the
      first section from tucking underneath them. */
-  padding: clamp(11rem, 15vw, 14rem) clamp(1.5rem, 6vw, 6rem) 6rem;
+  padding: clamp(11rem, 15vw, 14rem) 0 6rem;
+  position: relative;
+  background-color: var(--menu-bg, #050505);
+  /* Explicit stacking context so the grain overlay's high z-index (see
+     .grain below) only wins locally — it must never out-rank the fixed
+     CategoryNav bar (z-index 20) that sits outside this subtree. */
+  z-index: 0;
+  background-image:
+    radial-gradient(55% 30% at 50% 0%, rgba(255, 107, 0, 0.05), transparent 70%),
+    radial-gradient(46% 30% at 12% 55%, rgba(255, 255, 255, 0.02), transparent 70%),
+    radial-gradient(50% 34% at 88% 82%, rgba(255, 107, 0, 0.035), transparent 70%);
 }
 
-.section {
-  padding-top: clamp(3.5rem, 7vw, 6rem);
-  scroll-margin-top: clamp(11rem, 15vw, 14rem);
+.grain {
+  z-index: 5;
 }
 
-.section:first-child {
-  padding-top: 0;
+/* ---------------------------------------------------------------- */
+/* Ambient smoke — three large, very soft blurred blobs drifting      */
+/* slowly behind the content. Pure CSS (transform + opacity only),    */
+/* so it costs nothing on the main thread and stays GPU-composited.   */
+/* No z-index of its own: it relies on being the first child so it    */
+/* paints behind every CategorySection sibling that follows it.       */
+/* ---------------------------------------------------------------- */
+
+.smoke {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.heading {
-  color: var(--color-offwhite);
-  margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+.smokeBlob {
+  position: absolute;
+  width: min(70vw, 900px);
+  height: min(70vw, 900px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.045) 0%, transparent 68%);
+  filter: blur(60px);
+  mix-blend-mode: screen;
+  will-change: transform;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: clamp(1.75rem, 3vw, 2.75rem);
+.smokeA {
+  top: 4%;
+  left: -10%;
+  animation: smokeDriftA 52s ease-in-out infinite;
 }
 
-.empty {
-  font-family: var(--font-sans);
-  color: var(--color-offwhite-dim);
-  opacity: 0.6;
-  font-size: 0.9rem;
+.smokeB {
+  top: 38%;
+  right: -14%;
+  animation: smokeDriftB 64s ease-in-out infinite;
+  animation-delay: -12s;
+  background: radial-gradient(circle, rgba(255, 107, 0, 0.05) 0%, transparent 68%);
+}
+
+.smokeC {
+  top: 72%;
+  left: 6%;
+  animation: smokeDriftA 58s ease-in-out infinite;
+  animation-delay: -30s;
+}
+
+@keyframes smokeDriftA {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  50% { transform: translate(6vw, 4vh) scale(1.12); opacity: 1; }
+}
+
+@keyframes smokeDriftB {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+  50% { transform: translate(-5vw, 5vh) scale(1.08); opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smokeBlob {
+    animation: none;
+  }
 }

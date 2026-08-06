@@ -1,0 +1,37 @@
+.fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  background: rgba(10, 10, 10, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  border-radius: 9999px;
+  color: var(--color-offwhite);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fav:hover {
+  border-color: rgba(244, 241, 234, 0.4);
+  transform: scale(1.08);
+}
+
+.heart {
+  width: 46%;
+  height: 46%;
+  transition: fill 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.favActive .heart {
+  fill: var(--menu-accent, var(--color-offwhite));
+  stroke: var(--menu-accent, var(--color-offwhite));
+  transform: scale(1.12);
+}
+
+.favActive {
+  border-color: rgba(244, 241, 234, 0.5);
+}

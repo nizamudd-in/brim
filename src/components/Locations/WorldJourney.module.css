@@ -102,13 +102,11 @@
   pointer-events: none;
 }
 
-.flightPath {
-  fill: none;
-  stroke: url(#brimStripe);
-  stroke-width: 70;
-  stroke-linecap: round;
-  opacity: 0.85;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+/* The diagonal bands are built (in JS) as individual polygons that already
+   follow the path's curve, so this group needs nothing but a soft shadow
+   for depth — no stroke, no pattern. */
+.ribbonGroup {
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
 }
 
 .plane {

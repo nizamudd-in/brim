@@ -1,0 +1,311 @@
+.promo {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 12% 15%, rgba(255, 107, 0, 0.08), transparent 60%),
+    radial-gradient(60% 70% at 90% 85%, rgba(255, 255, 255, 0.03), transparent 65%),
+    var(--menu-bg-soft, #111111);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ---------------------------------------------------------------- */
+/* Decorative diagonal BRIM stripe band                                */
+/* ---------------------------------------------------------------- */
+
+.stripes {
+  position: absolute;
+  inset: -15% -8%;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -35deg,
+    rgba(255, 107, 0, 0.07) 0px,
+    rgba(255, 107, 0, 0.07) 14px,
+    transparent 14px,
+    transparent 54px
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Ambient smoke                                                       */
+/* ---------------------------------------------------------------- */
+
+.smoke {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.smokeBlob {
+  position: absolute;
+  top: -10%;
+  left: -8%;
+  width: min(50vw, 620px);
+  height: min(50vw, 620px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 68%);
+  filter: blur(50px);
+  mix-blend-mode: screen;
+  animation: smokeDrift 46s ease-in-out infinite;
+}
+
+.smokeBlobB {
+  top: auto;
+  left: auto;
+  bottom: -14%;
+  right: -6%;
+  background: radial-gradient(circle, rgba(255, 107, 0, 0.06) 0%, transparent 68%);
+  animation-duration: 58s;
+  animation-delay: -10s;
+}
+
+@keyframes smokeDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  50% { transform: translate(4vw, 3vh) scale(1.1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smokeBlob {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Content                                                             */
+/* ---------------------------------------------------------------- */
+
+.inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(4.5rem, 9vw, 8rem) clamp(1.5rem, 6vw, 6rem);
+}
+
+.content {
+  max-width: 32rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--menu-accent, #ff6b00);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.25rem;
+}
+
+.eyebrowDot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+}
+
+.copy {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.72;
+  font-size: 1rem;
+  line-height: 1.65;
+  margin-top: 1.35rem;
+  max-width: 27rem;
+}
+
+.cta {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2.25rem;
+  background: var(--menu-accent, #ff6b00);
+  color: #050505;
+  border: none;
+  border-radius: 9999px;
+  padding: 0.95rem 2.25rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.ctaArrow {
+  display: inline-block;
+  transform: translateX(-4px);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+.cta:hover .ctaArrow {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.cta:hover {
+  box-shadow: 0 0 28px rgba(255, 107, 0, 0.45);
+}
+
+/* ---------------------------------------------------------------- */
+/* Image column                                                        */
+/* ---------------------------------------------------------------- */
+
+.imageCol {
+  position: relative;
+}
+
+.heroImageWrapper {
+  position: relative;
+  min-height: clamp(300px, 32vw, 460px);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: radial-gradient(
+    130% 110% at 50% 90%,
+    rgba(255, 107, 0, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    transparent 70%
+  ),
+  var(--menu-bg, #050505);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.heroImageWrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(60% 26% at 50% 90%, rgba(0, 0, 0, 0.45) 0%, transparent 75%);
+}
+
+.heroImage {
+  position: absolute;
+  inset: clamp(1.5rem, 4vw, 3rem);
+}
+
+.image {
+  object-fit: contain;
+}
+
+/* Floating extra product — outer wrapper takes the one-time GSAP
+   entrance, inner element takes the perpetual CSS bob (kept on separate
+   elements so the two animations never fight over `transform`). */
+.floatImage {
+  position: absolute;
+  top: -8%;
+  right: -6%;
+  z-index: 2;
+  width: clamp(110px, 13vw, 170px);
+  aspect-ratio: 1 / 1;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5));
+}
+
+.floatImageInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: floatBob 5.5s ease-in-out infinite;
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatImageInner {
+    animation: none;
+  }
+}
+
+.badge {
+  position: absolute;
+  bottom: -1rem;
+  left: -1rem;
+  z-index: 2;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 50%;
+  background: var(--menu-accent, #ff6b00);
+  color: #050505;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 16px 32px rgba(255, 107, 0, 0.4);
+  transform: rotate(-8deg);
+}
+
+.badgeValue {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.badgeLabel {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.15rem;
+}
+
+@media (max-width: 900px) {
+  .inner {
+    grid-template-columns: 1fr;
+  }
+
+  .content {
+    max-width: none;
+  }
+
+  .imageCol {
+    order: -1;
+  }
+
+  .floatImage {
+    width: clamp(90px, 22vw, 130px);
+  }
+}
+
+@media (max-width: 640px) {
+  .badge {
+    width: 4.25rem;
+    height: 4.25rem;
+    bottom: -0.75rem;
+    left: -0.5rem;
+  }
+
+  .badgeValue {
+    font-size: 1.1rem;
+  }
+}

@@ -1,0 +1,63 @@
+.quote {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: clamp(4.5rem, 9vw, 8rem) clamp(1.5rem, 6vw, 6rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.bgWord {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(6rem, 20vw, 20rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-offwhite);
+  opacity: 0.035;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  max-width: 42rem;
+}
+
+.line {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-offwhite);
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  line-height: 1.4;
+}
+
+.attribution {
+  display: block;
+  margin-top: 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--menu-accent, #ff6b00);
+  opacity: 0.85;
+}
+
+@media (max-width: 640px) {
+  .quote {
+    padding: clamp(3.5rem, 12vw, 5rem) 1.5rem;
+  }
+}

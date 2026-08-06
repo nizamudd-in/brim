@@ -1,7 +1,7 @@
 .hero {
   position: relative;
-  height: 92vh;
-  min-height: 640px;
+  height: 100svh;
+  min-height: 680px;
   width: 100%;
   overflow: hidden;
   background-color: var(--color-ink);
@@ -9,60 +9,149 @@
   align-items: flex-end;
 }
 
-.bgImage {
+/* ---------------------------------------------------------------- */
+/* Background video                                                   */
+/* ---------------------------------------------------------------- */
+
+.bgWrap {
   position: absolute;
   inset: 0;
   z-index: 0;
 }
 
-.bgImg {
+.bgVideo {
   width: 100%;
-  height: 100%;
+  height: 115%; /* Extra height for parallax travel */
   object-fit: cover;
   display: block;
+  transform-origin: center top;
 }
 
 .bgOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-      180deg,
-      rgba(10, 10, 10, 0.55) 0%,
-      rgba(10, 10, 10, 0.35) 40%,
-      rgba(10, 10, 10, 0.92) 100%
+  background:
+    linear-gradient(180deg,
+      rgba(10, 10, 10, 0.4) 0%,
+      rgba(10, 10, 10, 0.15) 35%,
+      rgba(10, 10, 10, 0.75) 72%,
+      rgba(10, 10, 10, 0.97) 100%
     ),
-    linear-gradient(90deg, rgba(10, 10, 10, 0.6) 0%, rgba(10, 10, 10, 0.05) 55%);
+    linear-gradient(100deg,
+      rgba(10, 10, 10, 0.72) 0%,
+      rgba(10, 10, 10, 0.08) 60%
+    );
 }
+
+/* ---------------------------------------------------------------- */
+/* Ghost background title                                             */
+/* ---------------------------------------------------------------- */
+
+.ghostTitle {
+  position: absolute;
+  bottom: -0.08em;
+  right: -0.04em;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(9rem, 23vw, 26rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-offwhite);
+  opacity: 0.03;
+  pointer-events: none;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* Main content                                                       */
+/* ---------------------------------------------------------------- */
 
 .content {
   position: relative;
-  z-index: 1;
-  padding: 0 clamp(1.5rem, 6vw, 6rem) clamp(3rem, 8vw, 6rem);
-  max-width: 60rem;
+  z-index: 2;
+  padding: 0 clamp(1.5rem, 6vw, 6rem) clamp(4rem, 9vw, 7rem);
+  width: 100%;
+  max-width: 72rem;
 }
 
 .eyebrow {
-  color: var(--color-green-bright);
-  margin-bottom: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-offwhite-dim);
+  opacity: 0.6;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.75rem;
 }
+
+.eyebrowDot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-green-bright);
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- */
+/* Title — each word is clipped so reveal slides up invisible        */
+/* ---------------------------------------------------------------- */
 
 .title {
-  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  /* Not 0.15em: .title's own font-size is the small inherited body size,
+     not the huge display size that only applies two levels down on
+     .wordClip span, so an em-based gap here computed to ~2px regardless
+     of how large the words render — invisible next to 100px+ glyphs. */
+  gap: clamp(0.75rem, 2.2vw, 2rem);
+  line-height: 0.88;
+  margin-bottom: 0;
 }
 
-.title span {
+.wordClip {
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.02;
+}
+
+.wordClip span {
   display: block;
   font-family: var(--font-display);
   font-weight: 400;
   text-transform: uppercase;
   color: var(--color-offwhite);
-  font-size: clamp(3.5rem, 10vw, 9rem);
-  line-height: 0.9;
-  letter-spacing: -0.01em;
+  font-size: clamp(5rem, 13vw, 13.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
 }
 
+/* ---------------------------------------------------------------- */
+/* Animated divider line                                              */
+/* ---------------------------------------------------------------- */
+
+.dividerLine {
+  width: min(38rem, 80vw);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-offwhite) 0%,
+    rgba(244, 241, 234, 0.2) 100%
+  );
+  margin-top: 2rem;
+  transform-origin: left;
+}
+
+/* ---------------------------------------------------------------- */
+/* Sub-lines                                                          */
+/* ---------------------------------------------------------------- */
+
 .sub {
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
 }
 
 .subLine {
@@ -70,13 +159,135 @@
   font-style: italic;
   font-weight: 400;
   color: var(--color-offwhite-dim);
-  font-size: clamp(1.1rem, 2vw, 1.6rem);
-  line-height: 1.35;
+  font-size: clamp(1.15rem, 2.2vw, 1.9rem);
+  line-height: 1.4;
+  opacity: 0.75;
 }
+
+/* ---------------------------------------------------------------- */
+/* Floating category quick-link chips                                 */
+/* ---------------------------------------------------------------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 2.25rem;
+}
+
+.chip {
+  background: rgba(244, 241, 234, 0.03);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  border-radius: 9999px;
+  color: var(--color-offwhite-dim);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.55rem 1.1rem;
+  cursor: pointer;
+  transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease,
+    box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chip:hover {
+  color: var(--color-offwhite);
+  border-color: rgba(244, 241, 234, 0.4);
+  background: rgba(244, 241, 234, 0.07);
+  box-shadow: 0 0 20px rgba(244, 241, 234, 0.08);
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------------- */
+/* Scroll indicator — bottom right                                    */
+/* ---------------------------------------------------------------- */
+
+.scrollIndicator {
+  position: absolute;
+  right: clamp(1.5rem, 4vw, 4rem);
+  bottom: clamp(3rem, 7vw, 5.5rem);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.scrollLabel {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-offwhite);
+  opacity: 0.4;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.scrollLine {
+  width: 1px;
+  height: 56px;
+  background: linear-gradient(180deg, rgba(244, 241, 234, 0.5) 0%, transparent 100%);
+  animation: scrollLineDrop 2s ease-in-out infinite;
+}
+
+@keyframes scrollLineDrop {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Responsive                                                         */
+/* ---------------------------------------------------------------- */
 
 @media (max-width: 640px) {
   .hero {
-    height: 78vh;
-    min-height: 520px;
+    height: 90svh;
+    min-height: 560px;
+  }
+
+  .ghostTitle {
+    font-size: clamp(7rem, 40vw, 14rem);
+    right: -0.06em;
+    bottom: -0.05em;
+  }
+
+  .wordClip span {
+    font-size: clamp(4.2rem, 18vw, 7rem);
+  }
+
+  .scrollIndicator {
+    display: none;
+  }
+
+  .chips {
+    margin-top: 1.5rem;
+  }
+
+  .chip {
+    font-size: 0.62rem;
+    padding: 0.45rem 0.9rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .chips {
+    display: none;
   }
 }

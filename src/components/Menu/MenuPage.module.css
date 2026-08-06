@@ -1,4 +1,15 @@
+/* Menu-page-scoped design tokens. Deliberately NOT written into the
+   shared :root in globals.css — the rest of the site (home, halal,
+   locations, franchise, navbar) keeps the black-and-white identity, and
+   the hero (explicitly off-limits) keeps reading its own --color-*
+   tokens unchanged. Every other Menu component below reads these with a
+   var(--menu-accent, #ff6b00) fallback so nothing breaks if ever
+   rendered outside this subtree. */
 .page {
-  background-color: var(--color-ink);
+  --menu-bg: #050505;
+  --menu-bg-soft: #111111;
+  --menu-accent: #ff6b00;
+  --menu-accent-soft: rgba(255, 107, 0, 0.14);
+  background-color: var(--menu-bg);
   min-height: 100vh;
 }

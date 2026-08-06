@@ -1,0 +1,154 @@
+/* ================================================================ */
+/* Section foundation                                                  */
+/* ================================================================ */
+
+.section {
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  scroll-margin-top: clamp(9rem, 14vw, 13rem);
+  overflow: hidden;
+}
+
+.sectionInner {
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.5rem, 6vw, 6rem);
+  position: relative;
+}
+
+/* Ghost section number — decorative depth, top-right of every section */
+.sectionNumber {
+  position: absolute;
+  top: clamp(1.5rem, 4vw, 3rem);
+  right: clamp(1.5rem, 6vw, 6rem);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(6rem, 12vw, 12rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-offwhite);
+  opacity: 0.05;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* ================================================================ */
+/* Header row — title + subtitle left, item count aligned right       */
+/* ================================================================ */
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.title {
+  color: var(--color-offwhite);
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(8px);
+}
+
+.blurb {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-offwhite-dim);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  margin-top: 0.75rem;
+  max-width: 34rem;
+  line-height: 1.55;
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(8px);
+}
+
+.itemCount {
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--menu-accent, #ff6b00);
+  padding-bottom: 0.3rem;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* ================================================================ */
+/* Product grid — 3 columns desktop, featured spans 2                 */
+/* ================================================================ */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.25rem, 2vw, 1.85rem);
+}
+
+.featuredCell {
+  grid-column: span 2;
+}
+
+/* Empty state */
+.empty {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: var(--color-offwhite-dim);
+  opacity: 0.45;
+  margin-top: 2rem;
+}
+
+/* ================================================================ */
+/* Responsive                                                          */
+/* ================================================================ */
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .featuredCell {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    scroll-margin-top: clamp(7rem, 18vw, 10rem);
+  }
+
+  .sectionInner {
+    padding: clamp(2.25rem, 6vw, 4rem) clamp(1.25rem, 5vw, 2rem);
+  }
+
+  .sectionNumber {
+    font-size: clamp(4.5rem, 22vw, 7rem);
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .itemCount {
+    padding-bottom: 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .featuredCell {
+    grid-column: span 1;
+  }
+}
