@@ -145,7 +145,12 @@ export default function FranchiseSection() {
           Territories are limited. Start a conversation with our franchise team today.
         </p>
         <div className={styles.ctaBorder}>
-          <MagneticButton className={styles.ctaButton} ariaLabel="Start your BRIM franchise application">
+          <MagneticButton
+            as="a"
+            href="/franchise#enquire"
+            className={styles.ctaButton}
+            ariaLabel="Start your BRIM franchise application"
+          >
             Start Your Application
           </MagneticButton>
         </div>

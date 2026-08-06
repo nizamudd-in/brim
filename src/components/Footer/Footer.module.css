@@ -1,0 +1,145 @@
+.footer {
+  position: relative;
+  background: var(--color-ink);
+  border-top: 1px solid var(--border-color);
+}
+
+.main {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(3.5rem, 7vw, 5.5rem) clamp(1.5rem, 6vw, 6rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+.col {
+  min-width: 0;
+}
+
+.brandCol {
+  max-width: 22rem;
+}
+
+.wordmark {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-offwhite);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  margin-bottom: 1rem;
+}
+
+.tagline {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.65;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin-bottom: 1.1rem;
+}
+
+.socialRow {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+
+.socialButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: var(--color-ink-soft);
+  border: 1px solid var(--border-color);
+  color: var(--color-offwhite-dim);
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.socialButton:hover {
+  color: var(--color-white);
+  border-color: var(--color-green-bright);
+  background: var(--color-green-bright);
+  transform: translateY(-2px);
+}
+
+.socialIcon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.colTitle {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-green-bright);
+  margin-bottom: 1.1rem;
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  list-style: none;
+}
+
+.link {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--color-offwhite-dim);
+  opacity: 0.75;
+}
+
+.text {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.75;
+  line-height: 1.8;
+}
+
+.bottom {
+  border-top: 1px solid var(--border-color);
+  padding: 1.5rem clamp(1.5rem, 6vw, 6rem);
+}
+
+.copy {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--color-offwhite-dim);
+  opacity: 0.4;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 900px) {
+  .main {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .brandCol {
+    grid-column: span 2;
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .brandCol {
+    grid-column: span 1;
+  }
+}

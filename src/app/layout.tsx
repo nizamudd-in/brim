@@ -4,6 +4,8 @@ import "./globals.css";
 import GSAPProvider from "@/components/common/GSAPProvider";
 import CustomCursor from "@/components/common/CustomCursor";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 const anton = Anton({
   variable: "--font-anton",
@@ -42,6 +44,8 @@ export default function RootLayout({
           <CustomCursor />
           <Navbar />
           {children}
+          <Footer />
+          <WhatsAppButton />
         </GSAPProvider>
       </body>
     </html>

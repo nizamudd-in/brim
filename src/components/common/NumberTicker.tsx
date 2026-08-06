@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { DURATION, EASE } from "@/lib/motion";
 
 interface NumberTickerProps {
@@ -35,27 +34,35 @@ export default function NumberTicker({ value, prefix = "", suffix = "", decimals
 
     el.textContent = format(0);
     const proxy = { val: 0 };
+    let tween: gsap.core.Tween | null = null;
 
-    const tween = gsap.to(proxy, {
-      val: value,
-      duration: DURATION.cinematic,
-      ease: EASE.out,
-      paused: true,
-      onUpdate: () => {
-        el.textContent = format(proxy.val);
+    // IntersectionObserver rather than ScrollTrigger for the "has this
+    // scrolled into view yet" check — with a lot of these mounting on one
+    // page (hero stats, Why BRIM cards, dashboard tiles, metrics), GSAP's
+    // scrollTrigger measurement was unreliable (every instance fired
+    // instantly regardless of actual position). IO is a native, proven
+    // pattern already used elsewhere in this codebase for the same kind
+    // of visibility check. GSAP still drives the actual count-up tween.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        tween = gsap.to(proxy, {
+          val: value,
+          duration: DURATION.cinematic,
+          ease: EASE.out,
+          onUpdate: () => {
+            el.textContent = format(proxy.val);
+          },
+        });
       },
-    });
-
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top 85%",
-      once: true,
-      onEnter: () => tween.play(),
-    });
+      { threshold: 0, rootMargin: "0px 0px -15% 0px" }
+    );
+    observer.observe(el);
 
     return () => {
-      st.kill();
-      tween.kill();
+      observer.disconnect();
+      tween?.kill();
     };
   }, [value, prefix, suffix, decimals]);
 

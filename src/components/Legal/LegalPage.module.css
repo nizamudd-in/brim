@@ -1,0 +1,69 @@
+.page {
+  background-color: var(--color-ink);
+  min-height: 100vh;
+}
+
+.inner {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(9rem, 14vw, 11rem) clamp(1.5rem, 6vw, 6rem) clamp(6rem, 10vw, 8rem);
+}
+
+.eyebrow {
+  color: var(--color-green-bright);
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  line-height: 1;
+}
+
+.updated {
+  font-family: var(--font-sans);
+  color: var(--color-offwhite-dim);
+  opacity: 0.5;
+  font-size: 0.82rem;
+  margin-top: 1rem;
+}
+
+.body {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.85;
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+.body h2 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-style: normal;
+  color: var(--color-offwhite);
+  font-size: 1.35rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.body h2:first-child {
+  margin-top: 0;
+}
+
+.body p {
+  margin-bottom: 1.1rem;
+}
+
+.body ul {
+  margin: 0 0 1.1rem 1.25rem;
+}
+
+.body li {
+  margin-bottom: 0.5rem;
+}
