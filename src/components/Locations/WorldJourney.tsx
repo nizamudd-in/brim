@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import MagneticButton from "@/components/common/MagneticButton";
 import { JOURNEY_STOPS } from "@/data/journey";
@@ -96,7 +97,17 @@ export default function WorldJourney() {
   const trackRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const planeRef = useRef<HTMLDivElement>(null);
-  const panelRefs = useRef<HTMLDivElement[]>([]);
+  const simpleRootRef = useRef<HTMLElement>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  // Holds the live pinned gsap.context so the media-query listener below can
+  // revert() it synchronously, *before* React swaps the JSX subtree. If the
+  // pin/ScrollTrigger is still active when React reconciles (useEffect
+  // cleanup for a dependency change is deferred until after the DOM mutation
+  // commits, not before it), GSAP's pin-spacer has already re-parented
+  // pinRef.current out from under its original parent, so React's own
+  // removeChild — expecting the original parent — throws "the node to be
+  // removed is not a child of this node".
+  const pinCtxRef = useRef<gsap.Context | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [simpleMode, setSimpleMode] = useState<boolean | null>(null);
@@ -117,7 +128,25 @@ export default function WorldJourney() {
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 900px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const evaluate = () => setSimpleMode(mq.matches || reduced.matches);
+    const evaluate = () => {
+      // Kill any live ScrollTrigger pinned to this section *before* the
+      // state update below causes React to swap to a different JSX
+      // subtree. Queried directly from GSAP's own registry rather than a
+      // ref populated by the pin effect: that effect is a passive
+      // useEffect, deferred by React until after this commit paints, so a
+      // second "change" event landing in that gap would see a stale ref
+      // and skip the kill while a live pin-spacer still wraps
+      // pinRef.current — this direct query can't go stale the same way.
+      const pin = pinRef.current;
+      if (pin) {
+        ScrollTrigger.getAll().forEach((st) => {
+          if (st.trigger === pin) st.kill();
+        });
+      }
+      pinCtxRef.current?.revert();
+      pinCtxRef.current = null;
+      setSimpleMode(mq.matches || reduced.matches);
+    };
     evaluate();
     mq.addEventListener("change", evaluate);
     reduced.addEventListener("change", evaluate);
@@ -137,7 +166,7 @@ export default function WorldJourney() {
     const path = pathRef.current;
     const plane = planeRef.current;
     const panels = panelRefs.current;
-    if (!pin || !track || !path || !plane || panels.length !== N) return;
+    if (!pin || !track || !path || !plane || panels.length !== N || panels.some((p) => !p)) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -159,7 +188,7 @@ export default function WorldJourney() {
         0
       );
 
-      panels.forEach((panel, i) => {
+      (panels as HTMLDivElement[]).forEach((panel, i) => {
         const revealEls = panel.querySelectorAll<HTMLElement>("[data-reveal]");
         const center = i;
         tl.fromTo(
@@ -178,12 +207,19 @@ export default function WorldJourney() {
       });
     }, pin);
 
-    return () => ctx.revert();
+    pinCtxRef.current = ctx;
+    return () => {
+      ctx.revert();
+      pinCtxRef.current = null;
+    };
   }, [simpleMode]);
 
   // Simple (mobile / reduced-motion) fallback — vertical stack, no pin/path.
   useEffect(() => {
     if (simpleMode !== true) return;
+    const root = simpleRootRef.current;
+    if (!root) return;
+
     const ctx = gsap.context(() => {
       panelRefs.current.forEach((panel) => {
         if (!panel) return;
@@ -200,19 +236,19 @@ export default function WorldJourney() {
           }
         );
       });
-    });
+    }, root);
     return () => ctx.revert();
   }, [simpleMode]);
 
   const setPanelRef = (el: HTMLDivElement | null, i: number) => {
-    if (el) panelRefs.current[i] = el;
+    panelRefs.current[i] = el;
   };
 
   if (simpleMode === null) return <section className={styles.pin} aria-hidden="true" />;
 
   if (simpleMode) {
     return (
-      <section className={styles.simple} aria-label="BRIM restaurant locations, worldwide">
+      <section ref={simpleRootRef} className={styles.simple} aria-label="BRIM restaurant locations, worldwide">
         <div className={styles.simpleHeader}>
           <h1 className={styles.heading}>
             BRIM Burgers

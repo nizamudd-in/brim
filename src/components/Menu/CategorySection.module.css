@@ -9,6 +9,27 @@
   overflow: hidden;
 }
 
+/* Border-top sweep — a thin mask-reveal line GSAP scales in on scroll
+   (see MenuSections.tsx). Rendered here so React owns the node from the
+   start, rather than being created via document.createElement and
+   manually prepended — that pattern left orphaned nodes behind on every
+   effect re-run (Strict Mode's mount/cleanup/mount in dev, Fast Refresh),
+   corrupting the section's child list against what React's Fiber tree
+   expected and eventually causing "removeChild: not a child of this
+   node" once React needed to reconcile that subtree. */
+.sweep {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 107, 0, 0.4);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 5;
+  pointer-events: none;
+}
+
 .sectionInner {
   padding: clamp(3.5rem, 7vw, 6rem) clamp(1.5rem, 6vw, 6rem);
   position: relative;

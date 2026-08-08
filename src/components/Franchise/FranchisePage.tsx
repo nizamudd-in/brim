@@ -4,160 +4,87 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import NumberTicker from "@/components/common/NumberTicker";
+import MagneticButton from "@/components/common/MagneticButton";
 import styles from "./FranchisePage.module.css";
 
-const HERO_STATS = [
-  { value: 9, suffix: "+", label: "UK Stores" },
-  { value: 165, prefix: "From £", suffix: "K", label: "Entry Investment" },
-  { value: 6, suffix: "%", label: "Total Ongoing Fees" },
-  { value: 3, prefix: "~", suffix: " Yrs", label: "Projected Payback" },
-  { value: 100, suffix: "%", label: "Halal Certified" },
-];
+const WHATSAPP_NUMBER = "441234567890";
+const WHATSAPP_MESSAGE = encodeURIComponent("Hi BRIM, I'm interested in becoming a franchisee.");
+const WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`;
 
 const WHY_BRIM = [
   {
-    title: "Proven, Not a One-Store Wonder",
-    copy: "Five years trading, zero brand failures, and a growing international footprint.",
-    statValue: 9,
-    statSuffix: "+",
-    statLabel: "UK Stores",
-  },
-  {
-    title: "Founder-Led, Not Corporate",
-    copy: "Direct access to leadership and fast decisions — UK investors back operators, not head offices.",
-    statValue: 5,
-    statSuffix: "",
-    statLabel: "Years Trading",
-  },
-  {
-    title: "A Market That's Growing",
-    copy: "The UK halal food market is projected to more than double by 2034 — and 35% of non-Muslim customers already buy in.",
-    statValue: 2,
-    statSuffix: "x",
-    statLabel: "Market Growth by 2034",
-  },
-  {
-    title: "Premium Smash Burgers",
-    copy: "Flame-charred, double-stacked, made fresh on a screaming-hot flat-top — not a frozen patty in sight.",
-    statValue: 0,
-    statSuffix: "",
-    statLabel: "Frozen Patties Used",
+    title: "Premium Brand",
+    copy: "A flame-charred, double-stacked smash burger built on an editorial, premium identity — not a generic takeaway.",
   },
   {
     title: "100% Halal",
     copy: "Every BRIM location is fully halal certified, hand-slaughtered, with no alcohol on site or in any product.",
-    statValue: 100,
-    statSuffix: "%",
-    statLabel: "Halal Certified",
+  },
+  {
+    title: "Proven Operations",
+    copy: "A tested playbook covering kitchen flow, service standards and the day-to-day running of a BRIM store.",
+  },
+  {
+    title: "Training & Support",
+    copy: "Hands-on training for you and your team, from opening week through ongoing operation.",
   },
   {
     title: "Marketing Support",
-    copy: "National campaigns, local launch marketing, and an always-on social presence — funded from day one.",
-    statValue: 1,
-    statSuffix: "%",
-    statLabel: "of Turnover Reinvested Nationally",
+    copy: "National brand campaigns and local launch marketing to bring customers through your doors.",
+  },
+  {
+    title: "Store Launch Support",
+    copy: "Guidance through design, fit-out and opening, so your launch matches the BRIM standard from day one.",
   },
 ];
 
-const FORMATS = [
-  { name: "Grab & Go", size: "600–650 sq.ft", price: "£165,000" },
-  { name: "Classic", size: "1,000 sq.ft", price: "£229,900" },
-  { name: "Signature", size: "1,350 sq.ft", price: "£272,600" },
-  { name: "Flagship", size: "2,000 sq.ft", price: "£348,600" },
+const INVESTMENT_CATEGORIES = ["Franchise Fee", "Store Setup", "Equipment", "Training", "Marketing", "Opening Support"];
+
+const WHAT_YOU_GET = [
+  "BRIM brand assets",
+  "Store design guidance",
+  "Operations support",
+  "Training",
+  "Supplier guidance",
+  "Marketing support",
+  "Launch support",
+  "Ongoing guidance",
 ];
 
-const COST_BREAKDOWN = [
-  { label: "Franchise Fee", range: "£25,000", share: 15 },
-  { label: "Store Setup & Fit-Out", range: "£95,000–£190,000", share: 55 },
-  { label: "Kitchen Equipment", range: "£35,000–£55,000", share: 18 },
-  { label: "Training", range: "£5,000", share: 3 },
-  { label: "Launch Marketing", range: "£8,000", share: 5 },
-  { label: "Working Capital & Support", range: "£12,000–£20,000", share: 9 },
-];
-
-const REVENUE_RAMP = [28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 47, 48];
-
-const DASHBOARD_STATS = [
-  { value: 38, prefix: "£", suffix: "K", label: "Avg. Monthly Revenue" },
-  { value: 6, prefix: "£", suffix: "K", label: "Est. Monthly Profit" },
-  { value: 3, prefix: "~", suffix: " Yrs", label: "Break-Even Timeline" },
-  { value: 22, suffix: "%", label: "Target Annual ROI" },
-];
-
-const BENEFITS = [
-  "Brand & IP licence",
-  "Full operations playbook",
-  "Staffing & training",
-  "Centrally designed menu",
-  "POS & ERP system",
-  "Supply chain, sourced",
-  "National marketing",
-  "Service standards & audits",
-  "Delivery platform management",
-  "Own mobile app & ordering site",
-];
-
-const TIMELINE = [
-  { step: "01", title: "Enquiry", copy: "Tell us your city and budget. A member of the franchise team reviews it within 24 hours." },
-  { step: "02", title: "Discovery Call", copy: "A direct conversation about the model, the numbers, and whether it's a fit — both ways." },
-  { step: "03", title: "Vetting & Due Diligence", copy: "We check management capability, business acumen and financial standing. We don't accept everyone." },
-  { step: "04", title: "Territory & Site", copy: "Roughly 2 weeks to lock a territory and agree a site — each territory is only granted once." },
-  { step: "05", title: "8-Week Build", copy: "Design (3 wks), fit-out (6–8 wks), POS install (2 wks) and hiring (2 wks) run in parallel." },
-  { step: "06", title: "Launch", copy: "Doors open with a trained team, a stocked kitchen, and BRIM's national marketing behind you." },
-];
-
-const STORE_GROWTH = [
-  { year: "2021", stores: 1 },
-  { year: "2022", stores: 3 },
-  { year: "2023", stores: 5 },
-  { year: "2024", stores: 7 },
-  { year: "2025", stores: 9 },
-];
-
-const SUCCESS_STATS = [
-  { value: 9, suffix: "+", label: "Stores Open" },
-  { value: 4, suffix: "x", label: "Growth Since 2021" },
-  { value: 96, suffix: "%", label: "Customer Satisfaction" },
-  { value: 0, label: "Brand Failures" },
+const PROCESS = [
+  { step: "01", title: "Enquire", copy: "Submit your franchise enquiry and tell us where you want to open BRIM." },
+  { step: "02", title: "Approve", copy: "Our team reviews the opportunity and discusses the next steps." },
+  { step: "03", title: "Launch", copy: "Work with the BRIM team to prepare, train and launch your location." },
 ];
 
 const REQUIREMENTS = [
-  { title: "Management Capability", copy: "You don't need restaurant experience — we train you from day one. What we do need is someone who can run a team and hold a standard." },
-  { title: "Business Acumen", copy: "A track record of making sound commercial decisions, whatever industry it was in." },
-  { title: "Financial Standing", copy: "Capital to match your chosen format, plus working capital — funding guidance is available through major UK banks." },
-];
-
-const TESTIMONIALS = [
   {
-    quote:
-      "I started BRIM because I couldn't find a smash burger that was both genuinely halal and genuinely good. Every franchisee who joins us shares that same standard.",
-    name: "Founder, BRIM Burgers",
-    role: "Founder Message",
+    title: "Management Capability",
+    copy: "You don't need restaurant experience — we train you from day one. What we do need is someone who can run a team and hold a standard.",
   },
   {
-    quote:
-      "The playbook is real — training, supply chain, marketing, all of it. I focused on running my store, and BRIM handled the rest.",
-    name: "Amir R.",
-    role: "Franchisee, Manchester",
+    title: "Business Acumen",
+    copy: "A track record of making sound commercial decisions, whatever industry it was in.",
   },
   {
-    quote:
-      "Broke even faster than projected. The brand does a lot of the heavy lifting before a customer even walks in.",
-    name: "Sarah K.",
-    role: "Franchisee, Birmingham",
+    title: "Financial Standing",
+    copy: "Capital to match your chosen format, plus working capital. Full investment details are available on enquiry.",
   },
 ];
 
-const BUDGET_OPTIONS = ["£165K–£230K", "£230K–£350K", "£350K+", "Need funding guidance"];
+const BUDGET_OPTIONS = ["Under £150K", "£150K–£300K", "£300K+", "Need funding guidance"];
 const CONTACT_TIME_OPTIONS = ["Morning (9am–12pm)", "Afternoon (12pm–5pm)", "Evening (5pm–8pm)"];
+const CONTACT_METHOD_OPTIONS = ["Phone", "Email", "WhatsApp"];
 
 const FAQS = [
-  { q: "How much does a BRIM franchise cost?", a: "Four formats from £165,000 (Grab & Go) to £348,600 (Flagship). Figures are indicative and confirmed after site inspection and final architectural drawings." },
+  {
+    q: "How much does a BRIM franchise cost?",
+    a: "Investment details are available on enquiry — full costs are shared after an initial conversation about your goals and location.",
+  },
   { q: "Do I need restaurant experience?", a: "No. Most of our franchisees didn't come from food service. We train you and your team on every part of running a BRIM." },
-  { q: "What training and support is included?", a: "A full operations playbook, staffing and training, a centrally designed menu, POS/ERP, supply chain, national marketing, and ongoing service audits." },
-  { q: "How long does it take to open?", a: "Roughly 2 weeks to lock territory and site, then an 8-week build — design, fit-out, POS and hiring run in parallel." },
-  { q: "What are the ongoing fees?", a: "6% of turnover total — a 5% royalty plus a 1% marketing contribution." },
+  { q: "What training and support is included?", a: "A full operations playbook, staffing and training, a centrally designed menu, supplier guidance, national marketing, and ongoing support." },
+  { q: "How long does it take to open?", a: "Timelines vary by site and location — we'll share a detailed plan once we understand your project." },
+  { q: "What are the ongoing fees?", a: "Available on enquiry — ask us on a discovery call." },
   { q: "How is my territory protected?", a: "Each territory is granted once. We use demand data, not guesswork, to decide where the next BRIM opens." },
   { q: "Is BRIM fully halal?", a: "Yes — every BRIM location is fully halal certified, hand-slaughtered, with no alcohol on site or in any product." },
   { q: "Can I open more than one store?", a: "Yes. Most franchisees start with one store to prove the model, then expand into a multi-store territory." },
@@ -177,24 +104,12 @@ export default function FranchisePage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [city, setCity] = useState("");
-  const [country, setCountry] = useState("");
+  const [location, setLocation] = useState("");
   const [budget, setBudget] = useState<string>("");
   const [contactTime, setContactTime] = useState<string>("");
+  const [contactMethod, setContactMethod] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [consent, setConsent] = useState(false);
-
-  // Sticky CTA cluster: appears once the hero scrolls out of view.
-  useEffect(() => {
-    const hero = document.querySelector(`.${styles.hero}`);
-    if (!hero) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setShowSticky(!entry.isIntersecting),
-      { rootMargin: "0px 0px -70% 0px" }
-    );
-    observer.observe(hero);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -211,8 +126,8 @@ export default function FranchisePage() {
           "-=0.35"
         )
         .fromTo(`.${styles.heroSub}`, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, "-=0.5")
-        .fromTo(`.${styles.heroCta}`, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, "-=0.4")
-        .fromTo(`.${styles.statItem}`, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 }, "-=0.3")
+        .fromTo(`.${styles.heroLead}`, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, "-=0.45")
+        .fromTo(`.${styles.heroCtaRow}`, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, "-=0.35")
         .fromTo(
           `.${styles.heroFloatImage}`,
           { opacity: 0, scale: 0.88, filter: "blur(16px)" },
@@ -220,7 +135,7 @@ export default function FranchisePage() {
           "-=1.1"
         );
 
-      // Hero image + smoke: slow scroll-tied parallax drift.
+      // Hero image + smoke + stripes: slow scroll-tied parallax drift.
       gsap.to(`.${styles.heroFloatImage}`, {
         yPercent: -10,
         ease: "none",
@@ -230,6 +145,11 @@ export default function FranchisePage() {
         yPercent: 8,
         ease: "none",
         scrollTrigger: { trigger: `.${styles.hero}`, start: "top top", end: "bottom top", scrub: 1 },
+      });
+      gsap.to(`.${styles.heroStripes}`, {
+        yPercent: 6,
+        ease: "none",
+        scrollTrigger: { trigger: `.${styles.hero}`, start: "top top", end: "bottom top", scrub: 1.2 },
       });
 
       gsap.utils.toArray<HTMLElement>(`.${styles.reveal}`, root).forEach((el) => {
@@ -241,61 +161,58 @@ export default function FranchisePage() {
       });
 
       const groups = [
-        `.${styles.formatCard}`,
-        `.${styles.benefit}`,
-        `.${styles.timelineStep}`,
+        `.${styles.whyCard}`,
+        `.${styles.investCard}`,
+        `.${styles.getItem}`,
+        `.${styles.processStep}`,
         `.${styles.reqCard}`,
-        `.${styles.glassCard}`,
-        `.${styles.chartCard}`,
-        `.${styles.dashboardStat}`,
-        `.${styles.metricCard}`,
       ];
       groups.forEach((sel) => {
         const els = gsap.utils.toArray<HTMLElement>(sel, root);
         if (!els.length) return;
         ScrollTrigger.batch(els, {
           start: "top 88%",
-          onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }),
+          onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.08 }),
           once: true,
         });
       });
 
-      // Investment breakdown bars: fill in once their card is in view.
-      gsap.utils.toArray<HTMLElement>(`.${styles.breakdownBar}`, root).forEach((bar) => {
-        gsap.to(bar, {
-          scaleX: 1,
-          duration: 1.1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: bar, start: "top 90%" },
-        });
-      });
-
-      // Revenue chart: bars grow up from the baseline, staggered left to right.
-      const chartBars = gsap.utils.toArray<HTMLElement>(`.${styles.chartBar}`, root);
-      if (chartBars.length) {
-        gsap.to(chartBars, {
-          scaleY: 1,
-          duration: 0.9,
-          ease: "power3.out",
-          stagger: 0.05,
-          scrollTrigger: { trigger: `.${styles.chart}`, start: "top 85%" },
-        });
-      }
-
-      // Store growth chart: same up-from-baseline treatment.
-      const growthBars = gsap.utils.toArray<HTMLElement>(`.${styles.growthBar}`, root);
-      if (growthBars.length) {
-        gsap.to(growthBars, {
-          scaleY: 1,
-          duration: 0.9,
-          ease: "power3.out",
-          stagger: 0.08,
-          scrollTrigger: { trigger: `.${styles.growthChart}`, start: "top 88%" },
-        });
+      // Process line: grows across the 3-step journey as it scrolls into
+      // view. Axis (horizontal desktop / vertical mobile) is decided once
+      // at setup from the current viewport — matching this codebase's
+      // established fix for matchMedia-driven pin/teardown churn (see
+      // DiagonalGallery.tsx), rather than reactively rebuilding the tween
+      // on every resize.
+      const processLine = root.querySelector<HTMLElement>(`.${styles.processLine}`);
+      if (processLine) {
+        const horizontal = window.innerWidth >= 900;
+        gsap.fromTo(
+          processLine,
+          horizontal ? { scaleX: 0 } : { scaleY: 0 },
+          {
+            scaleX: horizontal ? 1 : undefined,
+            scaleY: horizontal ? undefined : 1,
+            ease: "none",
+            scrollTrigger: { trigger: `.${styles.process}`, start: "top 65%", end: "bottom 75%", scrub: 1 },
+          }
+        );
       }
     }, root);
 
     return () => ctx.revert();
+  }, []);
+
+  // Floating sticky WhatsApp CTA — visible once the hero has scrolled past.
+  useEffect(() => {
+    const hero = rootRef.current?.querySelector(`.${styles.hero}`);
+    if (!hero) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowSticky(!entry.isIntersecting),
+      { rootMargin: "-10% 0px 0px 0px" }
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
   }, []);
 
   // FAQ accordion: height-animate the answer that's open/closing, rather
@@ -320,7 +237,7 @@ export default function FranchisePage() {
 
   const canProceed = () => {
     if (step === 1) return name.trim() !== "" && phone.trim() !== "" && email.trim() !== "";
-    if (step === 2) return city.trim() !== "" && country.trim() !== "" && budget !== "";
+    if (step === 2) return location.trim() !== "" && budget !== "";
     return true;
   };
 
@@ -347,18 +264,32 @@ export default function FranchisePage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contactTime || !consent) {
-      setFormError("Please choose a preferred contact time and accept the consent checkbox.");
+    if (!contactTime || !contactMethod || !consent) {
+      setFormError("Please choose a preferred contact time, contact method, and accept the consent checkbox.");
       return;
     }
     setFormError("");
+
+    // No backend/email integration exists yet for this form — this only
+    // records the enquiry in local component state. Wire this handler up
+    // to the project's mail/CRM API once one exists, rather than pretend
+    // a submission was sent anywhere.
+    const form = e.currentTarget as HTMLFormElement;
+    ScrollTrigger.getAll().forEach((st) => {
+      const trigger = st.trigger as Node | null;
+      if (trigger && form.contains(trigger)) {
+        st.kill();
+      }
+    });
+
     setSubmitted(true);
   };
 
   return (
     <main ref={rootRef} className={styles.page}>
-      {/* Hero */}
+      {/* 1. Hero */}
       <section className={styles.hero}>
+        <div className={styles.heroStripes} aria-hidden="true" />
         <div className={styles.heroSmoke} aria-hidden="true">
           <span className={styles.heroSmokeBlob} />
           <span className={`${styles.heroSmokeBlob} ${styles.heroSmokeBlobB}`} />
@@ -380,47 +311,39 @@ export default function FranchisePage() {
         <div className={styles.heroContent}>
           <span className={`${styles.eyebrow} trust-tag type-meta`}>Franchising</span>
           <h1 className={styles.heroTitle}>
-            <span>Own the UK&rsquo;s Fastest-Growing</span>
-            <span>Halal Smash Burger Brand.</span>
+            <span>Own a BRIM</span>
           </h1>
-          <p className={styles.heroSub}>Franchises now open across every major UK city and town.</p>
-          <a href="#enquire" className={styles.heroCta} data-cursor-hover>
-            Enquire Now
-          </a>
+          <p className={styles.heroSub}>Bring BRIM Burgers to your city.</p>
+          <p className={styles.heroLead}>
+            Build a premium halal burger business with the BRIM brand, systems, support and experience.
+          </p>
 
-          <div className={styles.statStrip}>
-            {HERO_STATS.map((s) => (
-              <div key={s.label} className={styles.statItem}>
-                <span className={styles.statValue}>
-                  <NumberTicker value={s.value} prefix={s.prefix} suffix={s.suffix} />
-                </span>
-                <span className={styles.statLabel}>{s.label}</span>
-              </div>
-            ))}
+          <div className={styles.heroCtaRow}>
+            <MagneticButton as="a" href="#enquire" className={styles.heroCta} strength={0.35}>
+              Become a Franchisee
+            </MagneticButton>
+            <MagneticButton as="a" href={WHATSAPP_HREF} className={styles.heroCtaSecondary} strength={0.35}>
+              Talk to Us
+            </MagneticButton>
           </div>
         </div>
       </section>
 
-      {/* Why BRIM */}
+      {/* 2. Why BRIM */}
       <section className={styles.section}>
         <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>Why BRIM</span>
         <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>
-          Big-brand franchise model.
+          A premium brand.
           <br />
-          Half the entry price.
+          Built to franchise.
         </h2>
         <p className={`${styles.sectionLead} ${styles.reveal}`}>
-          Trading since May 2021, with 9+ UK locations and an international presence already growing. Typical UK
-          burger franchises charge 7–9% in ongoing fees — BRIM charges 6%, total. Keep more of every pound you
-          earn.
+          BRIM pairs a flame-charred, halal-certified product with a real operating system — brand, training,
+          supply and marketing support behind every store.
         </p>
         <div className={styles.whyGrid}>
           {WHY_BRIM.map((w) => (
-            <div key={w.title} className={`${styles.whyCard} ${styles.reveal}`}>
-              <span className={styles.whyStat}>
-                <NumberTicker value={w.statValue} suffix={w.statSuffix} />
-              </span>
-              <span className={styles.whyStatLabel}>{w.statLabel}</span>
+            <div key={w.title} className={styles.whyCard}>
               <h3 className={styles.whyTitle}>{w.title}</h3>
               <p className={styles.whyCopy}>{w.copy}</p>
             </div>
@@ -428,162 +351,66 @@ export default function FranchisePage() {
         </div>
       </section>
 
-      {/* Investment */}
+      {/* 3. Investment */}
       <section className={styles.section}>
         <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>Investment</span>
-        <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Four formats. One store to start.</h2>
-        <div className={styles.formatGrid}>
-          {FORMATS.map((f) => (
-            <div key={f.name} className={styles.formatCard}>
-              <h3 className={styles.formatName}>{f.name}</h3>
-              <span className={styles.formatSize}>{f.size}</span>
-              <span className={styles.formatPrice}>{f.price}</span>
-              <span className={styles.formatFrom}>from</span>
-            </div>
-          ))}
-        </div>
-        <p className={`${styles.disclaimer} ${styles.reveal}`}>
-          Cost figures are indicative and confirmed after site inspection and final architectural drawings. Projected
-          payback is based on a worked example of ~£221,000 invested against ~£6,000 net monthly income — return
-          on investment depends on location and net sales.
-        </p>
-
-        {/* Investment breakdown — where the money goes, by category */}
-        <div className={styles.breakdownIntro}>
-          <span className={`${styles.subEyebrow} ${styles.reveal}`}>Where It Goes</span>
-          <h3 className={`${styles.subTitle} ${styles.reveal}`}>Investment breakdown.</h3>
-        </div>
-        <div className={styles.breakdownGrid}>
-          {COST_BREAKDOWN.map((c) => (
-            <div key={c.label} className={styles.glassCard}>
-              <div className={styles.glassCardHead}>
-                <h4 className={styles.glassCardLabel}>{c.label}</h4>
-                <span className={styles.glassCardRange}>{c.range}</span>
-              </div>
-              <div className={styles.breakdownBarTrack}>
-                <div className={styles.breakdownBar} style={{ "--share": `${c.share}%` } as React.CSSProperties} />
-              </div>
-              <span className={styles.breakdownShare}>{c.share}% of typical investment</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Revenue Opportunity — dashboard */}
-      <section className={styles.section}>
-        <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>Revenue Opportunity</span>
-        <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>The numbers behind a BRIM.</h2>
+        <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>What it takes to open a BRIM.</h2>
         <p className={`${styles.sectionLead} ${styles.reveal}`}>
-          A worked example for a single Classic-format store, from opening month to a mature,
-          steady-state trading rhythm.
+          Every territory and format is different, so we confirm exact figures on a discovery call rather than
+          publish a one-size-fits-all number.
         </p>
 
-        <div className={styles.dashboard}>
-          <div className={styles.chartCard}>
-            <div className={styles.chartHead}>
-              <h3 className={styles.chartTitle}>Monthly Revenue Ramp</h3>
-              <span className={styles.chartSubtitle}>Year 1, month by month</span>
-            </div>
-            <div className={styles.chart} role="img" aria-label="Bar chart showing monthly revenue growing from £28,000 in month 1 to £48,000 by month 12">
-              {REVENUE_RAMP.map((v, i) => (
-                <div key={i} className={styles.chartBarCol}>
-                  {(i === 0 || i === REVENUE_RAMP.length - 1) && (
-                    <span className={styles.chartBarLabel}>£{v}K</span>
-                  )}
-                  <div
-                    className={styles.chartBar}
-                    style={{ "--h": `${(v / REVENUE_RAMP[REVENUE_RAMP.length - 1]) * 100}%`, "--o": 0.4 + (v / 48) * 0.6 } as React.CSSProperties}
-                    title={`Month ${i + 1}: £${v},000`}
-                  />
-                  <span className={styles.chartAxisLabel}>{i + 1}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className={styles.dashboardStats}>
-            {DASHBOARD_STATS.map((s) => (
-              <div key={s.label} className={styles.dashboardStat}>
-                <span className={styles.dashboardStatValue}>
-                  <NumberTicker value={s.value} prefix={s.prefix} suffix={s.suffix} />
-                </span>
-                <span className={styles.dashboardStatLabel}>{s.label}</span>
-              </div>
-            ))}
-          </div>
+        <div className={`${styles.investPanel} ${styles.reveal}`}>
+          <span className={styles.investPanelLabel}>Total Investment</span>
+          <span className={styles.investPanelValue}>Available on enquiry</span>
+          <p className={styles.investPanelCopy}>
+            Franchise funding guidance is available through major UK banks — ask us on your discovery call.
+          </p>
         </div>
 
-        <p className={`${styles.disclaimer} ${styles.reveal}`}>
-          Illustrative only, based on a Classic-format store&rsquo;s worked example. Actual revenue,
-          profit and payback depend on location, footfall and operating costs — full projections
-          are shared on your discovery call.
-        </p>
+        <div className={styles.investGrid}>
+          {INVESTMENT_CATEGORIES.map((label) => (
+            <div key={label} className={styles.investCard}>
+              <h3 className={styles.investCardLabel}>{label}</h3>
+              <span className={styles.investCardValue}>Available on enquiry</span>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* What BRIM does for you */}
+      {/* 4. What You Get */}
       <section className={styles.section}>
-        <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>What BRIM Does For You</span>
+        <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>What You Get</span>
         <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Everything but the doors.</h2>
-        <div className={styles.benefitGrid}>
-          {BENEFITS.map((b) => (
-            <div key={b} className={styles.benefit}>
-              <span className={styles.benefitIcon} aria-hidden="true">
+        <div className={styles.getGrid}>
+          {WHAT_YOU_GET.map((item) => (
+            <div key={item} className={styles.getItem}>
+              <span className={styles.getIcon} aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M5 12.5 9.5 17 19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <span>{b}</span>
+              <span className={styles.getLabel}>{item}</span>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Timeline */}
-      <section className={styles.section}>
-        <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>The Pathway</span>
+      {/* 5. Franchise Process */}
+      <section className={`${styles.section} ${styles.process}`}>
+        <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>The Process</span>
         <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Enquiry to launch.</h2>
-        <div className={styles.timeline}>
-          {TIMELINE.map((t) => (
-            <div key={t.step} className={styles.timelineStep}>
-              <span className={styles.timelineNumber}>{t.step}</span>
-              <h3 className={styles.timelineTitle}>{t.title}</h3>
-              <p className={styles.timelineCopy}>{t.copy}</p>
+
+        <div className={styles.processTrack}>
+          <div className={styles.processLine} aria-hidden="true" />
+          {PROCESS.map((p) => (
+            <div key={p.step} className={styles.processStep}>
+              <span className={styles.processDot} aria-hidden="true" />
+              <span className={styles.processNumber}>{p.step}</span>
+              <h3 className={styles.processTitle}>{p.title}</h3>
+              <p className={styles.processCopy}>{p.copy}</p>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Success Metrics */}
-      <section className={styles.section}>
-        <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>Track Record</span>
-        <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Growth you can check.</h2>
-
-        <div className={styles.metricsGrid}>
-          {SUCCESS_STATS.map((s) => (
-            <div key={s.label} className={styles.metricCard}>
-              <span className={styles.metricValue}>
-                <NumberTicker value={s.value} suffix={s.suffix} />
-              </span>
-              <span className={styles.metricLabel}>{s.label}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className={styles.growthChartWrap}>
-          <span className={styles.chartSubtitle}>UK stores, by year</span>
-          <div className={styles.growthChart}>
-            {STORE_GROWTH.map((g) => (
-              <div key={g.year} className={styles.growthBarCol}>
-                <span className={styles.chartBarLabel}>{g.stores}</span>
-                <div
-                  className={styles.growthBar}
-                  style={{ "--h": `${(g.stores / STORE_GROWTH[STORE_GROWTH.length - 1].stores) * 100}%` } as React.CSSProperties}
-                  title={`${g.year}: ${g.stores} stores`}
-                />
-                <span className={styles.chartAxisLabel}>{g.year}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -599,35 +426,20 @@ export default function FranchisePage() {
             </div>
           ))}
         </div>
-        <p className={`${styles.fundingLine} ${styles.reveal}`}>Franchise funding options are available through major UK banks — ask us on your discovery call.</p>
       </section>
 
-      {/* Testimonials */}
+      {/* 6. Credibility / Testimonials */}
       <section className={styles.section}>
         <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>In Their Words</span>
-        <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Hear it from the people running BRIM.</h2>
+        <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Franchisee stories.</h2>
 
-        <div className={styles.testimonialsGrid}>
-          <div className={`${styles.videoPlaceholder} ${styles.reveal}`}>
-            <span className={styles.videoPlayButton} aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" />
-              </svg>
-            </span>
-            <span className={styles.videoLabel}>Founder Message — video coming soon</span>
-          </div>
-
-          <div className={styles.testimonialCards}>
-            {TESTIMONIALS.map((t) => (
-              <div key={t.name} className={`${styles.testimonialCard} ${styles.reveal}`}>
-                <p className={styles.testimonialQuote}>&ldquo;{t.quote}&rdquo;</p>
-                <div className={styles.testimonialAttribution}>
-                  <span className={styles.testimonialName}>{t.name}</span>
-                  <span className={styles.testimonialRole}>{t.role}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className={`${styles.testimonialPlaceholder} ${styles.reveal}`}>
+          <span className={styles.testimonialPlaceholderTag}>Coming Soon</span>
+          <p className={styles.testimonialPlaceholderQuote}>&ldquo;&rdquo;</p>
+          <p className={styles.testimonialPlaceholderCopy}>
+            Founder and franchisee stories will appear here as the BRIM network grows. Reach out on a discovery
+            call to speak directly with the team in the meantime.
+          </p>
         </div>
       </section>
 
@@ -660,14 +472,41 @@ export default function FranchisePage() {
         </div>
       </section>
 
-      {/* Application form */}
+      {/* 7. Application form + 8. WhatsApp CTA */}
       <section id="enquire" className={styles.formSection}>
         <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>Apply</span>
         <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Start your BRIM enquiry.</h2>
 
+        <a
+          href={WHATSAPP_HREF}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${styles.whatsappBanner} ${styles.reveal}`}
+          data-cursor-hover
+        >
+          <span className={styles.whatsappBannerIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M12 3.5a8.5 8.5 0 0 0-7.35 12.77L3.5 20.5l4.36-1.13A8.5 8.5 0 1 0 12 3.5Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M8.7 8.4c.2-.45.4-.46.6-.47h.5c.16 0 .38-.06.6.46.22.53.75 1.83.82 1.96.07.14.11.3.02.48-.09.18-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.28-.12.55.16.28.72 1.19 1.55 1.93 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.16-.19.7-.81.88-1.09.18-.28.36-.23.6-.14.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.12.07.68-.16 1.34-.23.66-1.33 1.26-1.85 1.34-.47.07-1.06.1-1.72-.11a15.6 15.6 0 0 1-1.56-.58c-2.75-1.19-4.55-3.95-4.69-4.13-.14-.18-1.12-1.49-1.12-2.84 0-1.35.71-2.01.96-2.29Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span className={styles.whatsappBannerText}>
+            <span className={styles.whatsappBannerTitle}>Chat with BRIM</span>
+            <span className={styles.whatsappBannerSub}>Skip the form — message us directly on WhatsApp.</span>
+          </span>
+        </a>
+
         {submitted ? (
           <div className={styles.successBox}>
-            <p>Thanks — that&rsquo;s in with our franchise team. Expect a call within 24 hours.</p>
+            <p>Thanks — your enquiry has been received. Our franchise team will be in touch.</p>
           </div>
         ) : (
           <form
@@ -680,7 +519,7 @@ export default function FranchisePage() {
               <div className={styles.formProgressTrack}>
                 <div className={styles.formProgressFill} style={{ width: `${(step / 3) * 100}%` }} />
               </div>
-              <span className={styles.formProgressLabel}>Step {step} of 3</span>
+              <span className={styles.formProgressLabel}>{String(step).padStart(2, "0")} / 03</span>
             </div>
 
             <div ref={formStepRef} className={styles.formStep}>
@@ -692,12 +531,12 @@ export default function FranchisePage() {
                   </label>
                   <div className={styles.formRow}>
                     <label className={styles.formField}>
-                      <span>Phone</span>
-                      <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-                    </label>
-                    <label className={styles.formField}>
                       <span>Email</span>
                       <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                    </label>
+                    <label className={styles.formField}>
+                      <span>Phone</span>
+                      <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
                     </label>
                   </div>
                 </>
@@ -705,18 +544,18 @@ export default function FranchisePage() {
 
               {step === 2 && (
                 <>
-                  <div className={styles.formRow}>
-                    <label className={styles.formField}>
-                      <span>City</span>
-                      <input type="text" value={city} onChange={(e) => setCity(e.target.value)} required />
-                    </label>
-                    <label className={styles.formField}>
-                      <span>Country</span>
-                      <input type="text" value={country} onChange={(e) => setCountry(e.target.value)} required />
-                    </label>
-                  </div>
+                  <label className={styles.formField}>
+                    <span>Location interested in</span>
+                    <input
+                      type="text"
+                      placeholder="City or town"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      required
+                    />
+                  </label>
                   <div className={styles.formField}>
-                    <span>Investment budget</span>
+                    <span>Investment budget range</span>
                     <div className={styles.pillGroup}>
                       {BUDGET_OPTIONS.map((opt) => (
                         <button
@@ -751,8 +590,24 @@ export default function FranchisePage() {
                     </div>
                   </div>
 
+                  <div className={styles.formField}>
+                    <span>Preferred contact method</span>
+                    <div className={styles.pillGroup}>
+                      {CONTACT_METHOD_OPTIONS.map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          className={`${styles.pillOption} ${contactMethod === opt ? styles.pillOptionActive : ""}`}
+                          onClick={() => setContactMethod(opt)}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <label className={styles.formField}>
-                    <span>Additional notes (optional)</span>
+                    <span>Additional message (optional)</span>
                     <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
                   </label>
 
@@ -785,6 +640,55 @@ export default function FranchisePage() {
           </form>
         )}
       </section>
-      </main>
+
+      {/* 9. Final CTA */}
+      <section className={styles.exitCta}>
+        <div className={styles.exitStripes} aria-hidden="true" />
+        <div className={styles.exitSmoke} aria-hidden="true">
+          <span className={styles.exitSmokeBlob} />
+        </div>
+        <div className={styles.exitInner}>
+          <span className={`${styles.exitEyebrow} ${styles.reveal}`}>Ready When You Are</span>
+          <h2 className={`${styles.exitTitle} ${styles.reveal}`}>Ready to own a BRIM?</h2>
+          <p className={`${styles.exitLead} ${styles.reveal}`}>Start your BRIM franchise journey.</p>
+          <div className={`${styles.exitCtaRow} ${styles.reveal}`}>
+            <MagneticButton as="a" href="#enquire" className={styles.exitCtaButton} strength={0.35}>
+              Become a Franchisee
+            </MagneticButton>
+            <MagneticButton as="a" href={WHATSAPP_HREF} className={styles.exitCtaWhatsapp} strength={0.35}>
+              Chat on WhatsApp
+            </MagneticButton>
+          </div>
+        </div>
+      </section>
+
+      {/* Floating sticky WhatsApp CTA */}
+      <div className={`${styles.stickyCta} ${showSticky ? styles.stickyCtaVisible : ""}`}>
+        <a
+          href={WHATSAPP_HREF}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${styles.stickyCtaButton} ${styles.stickyCtaWhatsapp}`}
+          aria-label="Chat with BRIM on WhatsApp"
+          data-cursor-hover
+        >
+          <span className={styles.stickyCtaIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M12 3.5a8.5 8.5 0 0 0-7.35 12.77L3.5 20.5l4.36-1.13A8.5 8.5 0 1 0 12 3.5Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M8.7 8.4c.2-.45.4-.46.6-.47h.5c.16 0 .38-.06.6.46.22.53.75 1.83.82 1.96.07.14.11.3.02.48-.09.18-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.28-.12.55.16.28.72 1.19 1.55 1.93 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.16-.19.7-.81.88-1.09.18-.28.36-.23.6-.14.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.12.07.68-.16 1.34-.23.66-1.33 1.26-1.85 1.34-.47.07-1.06.1-1.72-.11a15.6 15.6 0 0 1-1.56-.58c-2.75-1.19-4.55-3.95-4.69-4.13-.14-.18-1.12-1.49-1.12-2.84 0-1.35.71-2.01.96-2.29Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span className={styles.stickyCtaLabel}>Chat with BRIM</span>
+        </a>
+      </div>
+    </main>
   );
 }

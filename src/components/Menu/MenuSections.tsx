@@ -155,16 +155,12 @@ export default function MenuSections({ activeFilters, searchQuery, onActiveCateg
       });
 
       /* ── 5. Section border-top sweep — a thin mask-reveal line that   */
-      /*     expands left to right as each section enters. ── */
-      gsap.utils.toArray<HTMLElement>("[id^='menu-']", container).forEach((section) => {
-        const sweep = document.createElement("div");
-        sweep.style.cssText = `
-          position:absolute;top:-1px;left:0;width:100%;height:1px;
-          background:rgba(255,107,0,0.4);transform:scaleX(0);
-          transform-origin:left;z-index:5;pointer-events:none;
-        `;
-        (section as HTMLElement).style.position = "relative";
-        section.prepend(sweep);
+      /*     expands left to right as each section enters. The sweep    */
+      /*     element itself is rendered by CategorySection (React owns  */
+      /*     it); this pass only selects and animates it. ── */
+      gsap.utils.toArray<HTMLElement>("[data-sweep]", container).forEach((sweep) => {
+        const section = sweep.closest("section");
+        if (!section) return;
 
         gsap.to(sweep, {
           scaleX: 1,

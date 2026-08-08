@@ -48,6 +48,7 @@ export default function CategorySection({
 
   return (
     <section id={`menu-${category.slug}`} className={styles.section}>
+      <div className={styles.sweep} data-sweep aria-hidden="true" />
       <div className={styles.sectionInner}>
         <span className={styles.sectionNumber} aria-hidden="true">{sectionNumber}</span>
 
