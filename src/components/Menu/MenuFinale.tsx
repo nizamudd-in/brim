@@ -160,6 +160,13 @@ export default function MenuFinale() {
             <span className={styles.ctaArrow} aria-hidden="true">&rarr;</span>
           </MagneticButton>
         </div>
+
+        <p className={`${styles.franchiseTeaser} ${styles.reveal}`}>
+          Interested in bringing BRIM to your area?{" "}
+          <Link href="/franchise" className={styles.franchiseTeaserLink} data-cursor-hover>
+            Explore Franchise Opportunity &rarr;
+          </Link>
+        </p>
       </div>
 
       {/* ---------------------------------------------------------- */}

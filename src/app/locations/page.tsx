@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import WorldJourney from "@/components/Locations/WorldJourney";
+import LocationsFranchiseCta from "@/components/Locations/LocationsFranchiseCta";
 
 export const metadata: Metadata = {
   title: "Restaurant Locator | BRIM Burgers",
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <WorldJourney />;
+  return (
+    <>
+      <WorldJourney />
+      <LocationsFranchiseCta />
+    </>
+  );
 }

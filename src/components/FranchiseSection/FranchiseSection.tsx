@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Link from "next/link";
 import styles from "./FranchiseSection.module.css";
 import gsap from "gsap";
 import NumberTicker from "@/components/common/NumberTicker";
@@ -9,11 +10,16 @@ import TiltCard from "@/components/common/TiltCard";
 import MagneticButton from "@/components/common/MagneticButton";
 import { DURATION, EASE } from "@/lib/motion";
 
-const STATS = [
-  { value: 9, prefix: "", suffix: "+", label: "UK Stores" },
-  { value: 165, prefix: "£", suffix: "K", label: "Starting Investment" },
-  { value: 6, prefix: "", suffix: "%", label: "Total Fees" },
-  { value: 3, prefix: "~", suffix: " Years", label: "Projected Payback" },
+// Only claims that are actually true of the project are shown here — no
+// invented store counts, fees or projections. "Halal Certified" is the one
+// figure with real backing (see /halal), so it's the only tile that
+// animates as a number.
+type Stat = { label: string; value: number; suffix: string } | { label: string; display: string };
+
+const STATS: Stat[] = [
+  { label: "Locations", display: "Multiple UK Sites" },
+  { label: "Growth", display: "Growing Nationwide" },
+  { label: "Halal Certified", value: 100, suffix: "%" },
 ];
 
 // Replace with real ratings/quotes when available — placeholders intentionally
@@ -84,12 +90,11 @@ export default function FranchiseSection() {
       <div className={`${styles.statsGrid} ${styles.reveal}`}>
         {STATS.map((stat) => (
           <div key={stat.label} className={styles.statCard}>
-            <NumberTicker
-              value={stat.value}
-              prefix={stat.prefix}
-              suffix={stat.suffix}
-              className={`${styles.statNumber} type-display`}
-            />
+            {"value" in stat ? (
+              <NumberTicker value={stat.value} suffix={stat.suffix} className={`${styles.statNumber} type-display`} />
+            ) : (
+              <span className={`${styles.statNumber} type-display`}>{stat.display}</span>
+            )}
             <span className={`${styles.statLabel} type-meta`}>{stat.label}</span>
           </div>
         ))}
@@ -135,6 +140,9 @@ export default function FranchiseSection() {
               BRIM started with one flat-top and a simple standard: halal shouldn&apos;t mean a smaller
               menu or a smaller ambition. Every counter since has been built to the same rule.
             </p>
+            <Link href="/story" className={`${styles.storyLink} link-underline`} data-cursor-hover>
+              Read Our Story &rarr;
+            </Link>
           </TiltCard>
         </div>
       </div>
@@ -149,9 +157,9 @@ export default function FranchiseSection() {
             as="a"
             href="/franchise#enquire"
             className={styles.ctaButton}
-            ariaLabel="Start your BRIM franchise application"
+            ariaLabel="Start your BRIM franchise journey"
           >
-            Start Your Application
+            Start Your Franchise Journey
           </MagneticButton>
         </div>
       </div>

@@ -1,7 +1,7 @@
 .button {
   position: fixed;
-  right: clamp(1.25rem, 3vw, 2rem);
-  bottom: clamp(1.25rem, 3vw, 2rem);
+  right: clamp(1.5rem, 3vw, 2.5rem);
+  bottom: clamp(1.5rem, 3vw, 2.5rem);
   z-index: 90;
   width: 3.4rem;
   height: 3.4rem;
@@ -25,10 +25,20 @@
   height: 1.65rem;
 }
 
+/* Tablet — same size, slightly tighter safe margin than desktop */
+@media (max-width: 1024px) {
+  .button {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
+
 @media (max-width: 640px) {
   .button {
     width: 3.1rem;
     height: 3.1rem;
+    right: 1.15rem;
+    bottom: 1.15rem;
   }
 
   .icon {

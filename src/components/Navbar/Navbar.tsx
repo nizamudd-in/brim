@@ -10,6 +10,7 @@ import MagneticButton from "@/components/common/MagneticButton";
 
 const LINKS = [
   { label: "Menu", href: "/menu" },
+  { label: "Story", href: "/story" },
   { label: "Halal", href: "/halal" },
   { label: "Restaurant Locator", href: "/locations" },
   { label: "Franchising", href: "/franchise" },
@@ -63,8 +64,8 @@ export default function Navbar() {
         ))}
       </ul>
 
-      <MagneticButton className={styles.cta} as="a" href="/franchise" ariaLabel="Own a BRIM franchise">
-        Own a BRIM
+      <MagneticButton className={styles.cta} as="a" href="/franchise" ariaLabel="Become a BRIM franchisee">
+        Become a Franchisee
       </MagneticButton>
     </nav>
   );

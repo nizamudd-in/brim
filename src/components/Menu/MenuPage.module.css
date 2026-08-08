@@ -10,6 +10,7 @@
   --menu-bg-soft: #111111;
   --menu-accent: #ff6b00;
   --menu-accent-soft: rgba(255, 107, 0, 0.14);
+  position: relative;
   background-color: var(--menu-bg);
   min-height: 100vh;
 }

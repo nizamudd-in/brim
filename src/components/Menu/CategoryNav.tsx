@@ -71,15 +71,29 @@ export default function CategoryNav({
     activeEl?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }, [activeCategory]);
 
-  // Sync sticky top with the main nav height
+  // Sync sticky top with the main nav height, and publish the combined
+  // navbar + category-bar height as --menu-nav-offset on the page root so
+  // product sections can reserve exactly that much space (see .section's
+  // scroll-margin-top) instead of guessing a fixed value that drifts
+  // whenever either bar's real height changes (compact navbar, filter
+  // row opening, breakpoint changes, etc).
   useEffect(() => {
     const navEl = document.querySelector("nav");
     const sticky = stickyRef.current;
-    if (!navEl || !sticky) return;
-    const sync = () => sticky.style.setProperty("--nav-h", `${navEl.getBoundingClientRect().height}px`);
+    const root = sticky?.closest("main");
+    if (!navEl || !sticky || !root) return;
+
+    const sync = () => {
+      const navH = navEl.getBoundingClientRect().height;
+      const stickyH = sticky.getBoundingClientRect().height;
+      sticky.style.setProperty("--nav-h", `${navH}px`);
+      (root as HTMLElement).style.setProperty("--menu-nav-offset", `${navH + stickyH}px`);
+    };
+
     sync();
     const observer = new ResizeObserver(sync);
     observer.observe(navEl);
+    observer.observe(sticky);
     return () => observer.disconnect();
   }, []);
 

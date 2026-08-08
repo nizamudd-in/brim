@@ -1,0 +1,161 @@
+/* ================================================================ */
+/* Root — viewport-pinned (`position: fixed`), not sized to the full  */
+/* page. The Menu page runs to many thousands of px across 11         */
+/* categories; anchoring the glow/stripe shapes with page-relative    */
+/* percentages left them stranded near literal page-top/page-bottom,  */
+/* invisible for most of the scroll. Fixed positioning keeps the      */
+/* atmosphere present behind whatever section is in view; GSAP's      */
+/* scroll-scrub + idle-float tweens (see the .tsx) still give it      */
+/* drift and depth. z-index stays 0 (not negative) and this stays the */
+/* first child of `.page`, so normal DOM-order stacking still puts    */
+/* every later sibling — hero, nav, sections, finale — on top; fixed  */
+/* positioning doesn't change which stacking context an element       */
+/* participates in, only its own coordinate reference frame.          */
+/* ================================================================ */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* Layer 2 — subtle dark gradient wash, static                        */
+/* ---------------------------------------------------------------- */
+
+.wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 40% at 15% 8%, rgba(255, 107, 0, 0.04), transparent 65%),
+    radial-gradient(50% 35% at 85% 92%, rgba(255, 107, 0, 0.035), transparent 65%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, transparent 12%, transparent 88%, rgba(0, 0, 0, 0.25) 100%);
+}
+
+/* ---------------------------------------------------------------- */
+/* Layer 3 — large soft atmospheric light, not obvious circles.       */
+/* Elongated, heavily-blurred ellipses read as drifting light/        */
+/* reflection rather than colored blobs. Motion now lives entirely    */
+/* in GSAP (see MenuAmbientBackground.tsx) — these rules only set     */
+/* shape, color and resting state.                                    */
+/* ---------------------------------------------------------------- */
+
+.glowA,
+.glowB {
+  position: absolute;
+  will-change: transform;
+}
+
+.glowA {
+  top: -8%;
+  right: -8%;
+  width: min(64vw, 820px);
+  height: min(42vw, 540px);
+}
+
+.glowB {
+  bottom: -6%;
+  left: -10%;
+  width: min(58vw, 740px);
+  height: min(38vw, 460px);
+}
+
+.glowAInner,
+.glowBInner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  filter: blur(64px);
+  mix-blend-mode: screen;
+  transform: rotate(-8deg);
+}
+
+.glowAInner {
+  background: radial-gradient(ellipse, rgba(255, 145, 50, 0.32) 0%, rgba(255, 107, 0, 0.15) 42%, transparent 74%);
+  opacity: 0.9;
+}
+
+.glowBInner {
+  background: radial-gradient(ellipse, rgba(255, 107, 0, 0.22) 0%, rgba(255, 90, 0, 0.08) 45%, transparent 72%);
+  opacity: 0.8;
+  transform: rotate(6deg);
+}
+
+/* ---------------------------------------------------------------- */
+/* Layer 4 — large floating BRIM diagonal stripe panels               */
+/* Individual rotated panels, not a repeating page-wide wallpaper.    */
+/* ---------------------------------------------------------------- */
+
+.stripe1,
+.stripe2 {
+  position: absolute;
+  will-change: transform;
+}
+
+.stripe1 {
+  top: 12%;
+  left: -18%;
+  width: 58vw;
+  height: 58vw;
+  transform: rotate(-18deg);
+}
+
+.stripe2 {
+  bottom: -8%;
+  right: -20%;
+  width: 64vw;
+  height: 64vw;
+  transform: rotate(12deg);
+}
+
+.stripe1Inner,
+.stripe2Inner {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -35deg,
+    rgba(244, 241, 234, 0.09) 0px,
+    rgba(244, 241, 234, 0.09) 18px,
+    transparent 18px,
+    transparent 64px
+  );
+  mask-image: radial-gradient(circle at 50% 50%, black 46%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 46%, transparent 78%);
+}
+
+/* ---------------------------------------------------------------- */
+/* Responsive — fewer floating elements, smaller movement footprint   */
+/* on smaller viewports. Elements stay mounted (GSAP keeps a valid    */
+/* target); CSS simply hides them, so no conditional React rendering  */
+/* is involved.                                                       */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  .stripe2 {
+    display: none;
+  }
+
+  .glowA,
+  .glowB {
+    width: min(78vw, 620px);
+    height: min(42vw, 380px);
+  }
+}
+
+@media (max-width: 640px) {
+  .glowB {
+    display: none;
+  }
+
+  .glowA {
+    width: 92vw;
+    height: 60vw;
+  }
+
+  .stripe1 {
+    width: 90vw;
+    height: 90vw;
+  }
+}

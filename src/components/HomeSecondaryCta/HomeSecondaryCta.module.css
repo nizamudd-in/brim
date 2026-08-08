@@ -1,0 +1,40 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background-color: var(--color-ink);
+  padding: clamp(1.5rem, 3vw, 2rem) clamp(1.5rem, 6vw, 6rem);
+}
+
+.link {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  color: var(--color-offwhite-dim);
+  text-decoration: none;
+  opacity: 0;
+}
+
+.link:hover {
+  color: var(--color-offwhite);
+}
+
+.divider {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--border-color);
+}
+
+@media (max-width: 480px) {
+  .row {
+    gap: 1rem;
+  }
+
+  .link {
+    font-size: 0.68rem;
+  }
+}

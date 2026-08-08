@@ -2,6 +2,7 @@
 
 import React, { useCallback, useState } from "react";
 import MenuHero from "./MenuHero";
+import MenuAmbientBackground from "./MenuAmbientBackground";
 import CategoryNav from "./CategoryNav";
 import MenuSections from "./MenuSections";
 import MenuFinale from "./MenuFinale";
@@ -28,6 +29,7 @@ export default function MenuPage() {
 
   return (
     <main className={styles.page}>
+      <MenuAmbientBackground />
       <MenuHero />
       <CategoryNav
         categories={CATEGORIES}

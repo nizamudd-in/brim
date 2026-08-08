@@ -575,7 +575,7 @@ export default function FranchisePage() {
               {step === 3 && (
                 <>
                   <div className={styles.formField}>
-                    <span>Preferred contact time</span>
+                    <span>Availability for a call</span>
                     <div className={styles.pillGroup}>
                       {CONTACT_TIME_OPTIONS.map((opt) => (
                         <button

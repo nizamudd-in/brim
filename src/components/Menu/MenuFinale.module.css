@@ -170,6 +170,25 @@
   opacity: 1;
 }
 
+.franchiseTeaser {
+  margin-top: 2.5rem;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.6;
+  font-size: 0.82rem;
+}
+
+.franchiseTeaserLink {
+  color: var(--menu-accent, #ff6b00);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.franchiseTeaserLink:hover {
+  text-decoration: underline;
+}
+
 /* ================================================================ */
 /* Footer                                                              */
 /* ================================================================ */

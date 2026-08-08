@@ -34,7 +34,7 @@
 /* Stats */
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
   padding: clamp(2rem, 5vw, 3.5rem) 0;
   border-top: 1px solid rgba(10, 10, 10, 0.12);
@@ -121,6 +121,16 @@
 .cardDesc {
   color: var(--color-ink);
   opacity: 0.72;
+}
+
+.storyLink {
+  display: inline-flex;
+  margin-top: 0.25rem;
+  color: var(--color-green);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-decoration: none;
 }
 
 .supportList {

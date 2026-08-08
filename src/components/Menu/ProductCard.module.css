@@ -20,12 +20,12 @@
 }
 
 .card:hover {
-  transform: translateY(-8px);
-  border-color: rgba(255, 107, 0, 0.28);
+  transform: translateY(-5px);
+  border-color: rgba(255, 107, 0, 0.32);
   box-shadow:
     0 32px 64px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 107, 0, 0.12),
-    0 0 44px rgba(255, 107, 0, 0.1);
+    0 0 0 1px rgba(255, 107, 0, 0.16),
+    0 0 44px rgba(255, 107, 0, 0.14);
 }
 
 .cardHidden {
@@ -66,25 +66,56 @@
   var(--menu-bg-soft, #111111);
 }
 
-/* Soft spotlight glow behind the cutout, brightens on hover */
-.imageWrapper::before {
+/* Inner box gives the cutout PNG room to float — tight inset so the food
+   itself, not the frame, reads as the dominant shape in the card.
+   `overflow: hidden` scopes it as the clip boundary for the decorative
+   layers below, so they can never bleed into the badges/button or the
+   card body's text underneath. */
+.imageInner {
+  position: absolute;
+  inset: 0.85rem;
+  overflow: hidden;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Soft spotlight glow + diagonal stripe backdrop behind the cutout —
+   hidden by default, fades in only on this card's own hover and fades
+   out the instant the cursor leaves it for another card. Lives on
+   `.imageInner` (clipped, sits under the product photo) rather than
+   `.imageWrapper`, so it never escapes the photo area into the badges,
+   the add button, or the text/price section below. */
+.imageInner::before {
   content: "";
   position: absolute;
   inset: -20%;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 32%, rgba(255, 107, 0, 0.12) 0%, transparent 62%);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 107, 0, 0.14) 0%, transparent 62%),
+    repeating-linear-gradient(
+      -45deg,
+      #0a0a0a 0px,
+      #0a0a0a 13px,
+      #f2f2f2 13px,
+      #f2f2f2 26px
+    );
   opacity: 0;
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.card:hover .imageWrapper::before {
-  opacity: 1;
+/* Scoped to real hover-capable pointers only: touch browsers keep a
+   `:hover` match "stuck" on whatever was last tapped until something
+   else is tapped, which would leave one card permanently striped
+   instead of this being a transient hover/featured interaction. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .imageInner::before {
+    opacity: 1;
+  }
 }
 
 /* Edge vignette + a grounding contact-shadow pooled at the base, so the
    product reads as sitting on a lit surface rather than floating flat. */
-.imageWrapper::after {
+.imageInner::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -95,16 +126,8 @@
     radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.3) 100%);
 }
 
-/* Inner box gives the cutout PNG room to float — tight inset so the food
-   itself, not the frame, reads as the dominant shape in the card. */
-.imageInner {
-  position: absolute;
-  inset: 0.85rem;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 .card:hover .imageInner {
-  transform: scale(1.08) translateY(-2%);
+  transform: scale(1.03) translateY(-2%);
 }
 
 .image {
@@ -179,10 +202,11 @@
   border: none;
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(255, 107, 0, 0.4), 0 0 0 4px var(--menu-bg-soft, #111111);
-  transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card:hover .addButton {
+  transform: scale(1.06);
   box-shadow: 0 14px 32px rgba(255, 107, 0, 0.55), 0 0 0 4px var(--menu-bg-soft, #111111);
 }
 

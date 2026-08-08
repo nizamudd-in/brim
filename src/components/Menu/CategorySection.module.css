@@ -5,7 +5,10 @@
 .section {
   position: relative;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
-  scroll-margin-top: clamp(9rem, 14vw, 13rem);
+  /* --menu-nav-offset is measured live from the navbar + category-bar
+     stack (see CategoryNav.tsx); the clamp() is only the pre-JS/SSR
+     fallback so this still has a sane value before that effect runs. */
+  scroll-margin-top: var(--menu-nav-offset, clamp(9rem, 14vw, 13rem));
   overflow: hidden;
 }
 
@@ -143,7 +146,7 @@
 
 @media (max-width: 640px) {
   .section {
-    scroll-margin-top: clamp(7rem, 18vw, 10rem);
+    scroll-margin-top: var(--menu-nav-offset, clamp(7rem, 18vw, 10rem));
   }
 
   .sectionInner {
