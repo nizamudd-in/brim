@@ -64,22 +64,45 @@
   var(--menu-bg-soft, #111111);
 }
 
-.imageWrapper::before {
+/* Inner box — `overflow: hidden` scopes it as the clip boundary for the
+   decorative layers below (see ProductCard.module.css, same pattern),
+   so they can never bleed into the badges/button or the text below. */
+.imageInner {
+  position: absolute;
+  inset: clamp(1rem, 2.5vw, 1.75rem);
+  overflow: hidden;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Soft spotlight glow + diagonal stripe backdrop behind the cutout —
+   identical treatment to ProductCard's non-featured cards, reused as-is
+   so both card types render the same stripe texture. */
+.imageInner::before {
   content: "";
   position: absolute;
   inset: -20%;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 30%, rgba(255, 107, 0, 0.14) 0%, transparent 60%);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 107, 0, 0.14) 0%, transparent 62%),
+    repeating-linear-gradient(
+      -45deg,
+      #0a0a0a 0px,
+      #0a0a0a 13px,
+      #f2f2f2 13px,
+      #f2f2f2 26px
+    );
   opacity: 0;
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.featured:hover .imageWrapper::before {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .featured:hover .imageInner::before {
+    opacity: 1;
+  }
 }
 
-.imageWrapper::after {
+.imageInner::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -88,12 +111,6 @@
   background:
     radial-gradient(60% 26% at 50% 90%, rgba(0, 0, 0, 0.45) 0%, transparent 75%),
     radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.3) 100%);
-}
-
-.imageInner {
-  position: absolute;
-  inset: clamp(1rem, 2.5vw, 1.75rem);
-  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .featured:hover .imageInner {
