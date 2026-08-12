@@ -37,16 +37,34 @@ export const createTimeline = (
     const subtitle = container.querySelector(`.${styles.subtitle}`);
     const cta = container.querySelector(`.${styles.ctaWrap}`);
 
-    gsap
-      .timeline({ delay: 0.2 })
-      .to(meta, { opacity: 1, y: 0, duration: DURATION.reveal, ease: EASE.out })
-      .to(
-        lines,
-        { yPercent: 0, duration: DURATION.cinematic, ease: EASE.out, stagger: 0.12 },
-        "-=0.4"
-      )
-      .to(subtitle, { opacity: 1, y: 0, duration: DURATION.reveal, ease: EASE.out }, "-=0.9")
-      .to(cta, { opacity: 1, y: 0, duration: DURATION.reveal, ease: EASE.out }, "-=0.6");
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      gsap.set([meta, subtitle, cta], { opacity: 1, y: 0 });
+      gsap.set(lines, { y: 0 });
+    } else {
+      // Plain pixel `y`, not `yPercent`: yPercent:0 as a bare `.to()` (and
+      // even a preceding gsap.set(lines, { yPercent: 110 })) doesn't
+      // reliably zero out the CSS-authored `transform: translateY(110%)`
+      // on .lineInner — GSAP keeps re-applying ~110% instead of animating
+      // to 0, confirmed by inspecting the computed transform after the
+      // timeline completes. Measuring each line's own height in JS and
+      // tweening a plain pixel `y` from there to 0 sidesteps GSAP's
+      // percent-based transform handling entirely.
+      const lineEls = Array.from(lines) as HTMLElement[];
+      gsap.set(lineEls, { y: (i) => lineEls[i].offsetHeight * 1.1 });
+
+      gsap
+        .timeline({ delay: 0.2 })
+        .to(meta, { opacity: 1, y: 0, duration: DURATION.reveal, ease: EASE.out })
+        .to(
+          lineEls,
+          { y: 0, duration: DURATION.cinematic, ease: EASE.out, stagger: 0.12 },
+          "-=0.4"
+        )
+        .to(subtitle, { opacity: 1, y: 0, duration: DURATION.reveal, ease: EASE.out }, "-=0.9")
+        .to(cta, { opacity: 1, y: 0, duration: DURATION.reveal, ease: EASE.out }, "-=0.6");
+    }
 
     // Extremely subtle parallax + slow zoom as the hero scrolls out of view
     gsap.to(videoWrapper, {

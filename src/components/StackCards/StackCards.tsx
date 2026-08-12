@@ -6,40 +6,75 @@ import gsap from "gsap";
 
 interface StackCardData {
   id: number;
-  number: string;
-  title: string;
-  description: string;
+  title: string[];
+  description: string[];
+  smallLine: string;
   image: string;
+  // Scoped to this one scene: a smaller, serif, generously-spaced treatment
+  // that sits low in the frame so it never overlaps the BRIM sign baked
+  // into this particular photograph. Every other card keeps the default
+  // large display-type treatment untouched.
+  editorial?: boolean;
 }
 
 const STACK_CARDS: StackCardData[] = [
   {
     id: 1,
-    number: "01",
-    title: "The BRIM Classic",
-    description: "Double smashed patties, aged cheddar, pickles, house sauce, toasted brioche. The one that started it all.",
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1000",
+    title: ["THE BURGER", "DONE DIFFERENT."],
+    description: [
+      "Forget everything you think you know about burgers.",
+      "Smashed fresh to order.\nCrisp edges. Juicy centres.\nPremium ingredients.\nBuilt with purpose.",
+    ],
+    smallLine: "BIG. JUICY. BURGERS.",
+    image: "/images/home/burger-hero.png",
   },
   {
     id: 2,
-    number: "02",
-    title: "Smoky Harissa Melt",
-    description: "House harissa mayo, caramelised onions, and a blanket of smoked gouda over a charred smash patty.",
-    image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=1000",
+    title: ["NOTHING BEATS A", "BRIM DINER."],
+    description: [
+      "Pull up a seat.\nTake your time.\nWatch it being made right in front of you.",
+      "A place to eat, pause,\nand enjoy the moment.",
+    ],
+    smallLine: "COME IN. STAY A WHILE.",
+    image: "/images/home/diner-interior.png",
   },
   {
     id: 3,
-    number: "03",
-    title: "Garden Za'atar Stack",
-    description: "Crisp lettuce, heirloom tomato, and a za'atar-spiced patty finished with a lemon-herb drizzle.",
-    image: "https://images.unsplash.com/photo-1607013251379-e6eecfffe234?q=80&w=1000",
+    title: ["WHY", "HIDE IT?"],
+    description: [
+      "Our kitchen is right in front of you.",
+      "Freshly smashed patties.\nCrisp ingredients.\nMelty cheese.\nSignature sauces.\nMade fresh, every day.",
+    ],
+    smallLine: "WHAT YOU SEE IS WHAT YOU GET.",
+    image: "/images/home/open-kitchen.png",
   },
   {
     id: 4,
-    number: "04",
-    title: "The BRIM Stacker",
-    description: "Triple smashed patties, triple cheese, crispy onions, every sauce on the menu. Bring an appetite.",
-    image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?q=80&w=1000",
+    title: ["SMASHED.", "SEARED.", "STACKED."],
+    description: [
+      "Every patty starts fresh.\nEvery edge gets that perfect sear.\nEvery layer has a purpose.",
+      "No shortcuts.\nNo hiding behind the hype.",
+    ],
+    smallLine: "JUST BIG. JUICY. BURGERS.",
+    image: "/images/home/storefront-night.png",
+    editorial: true,
+  },
+  {
+    id: 5,
+    title: ["MORE THAN", "A BURGER."],
+    description: [
+      "Dark. Bold. Uncompromising.",
+      "A modern take on the classic burger joint—\nbuilt around great food,\ngreat spaces,\nand an experience worth remembering.",
+    ],
+    smallLine: "WELCOME TO BRIM.",
+    image: "/images/home/diner-with-burger.png",
+  },
+  {
+    id: 6,
+    title: ["BIG.", "JUICY.", "BRIM."],
+    description: ["Made fresh.\nMade bold.\nMade right."],
+    smallLine: "YOUR NEXT BURGER STARTS HERE.",
+    image: "/images/home/burger-signature.png",
   },
 ];
 
@@ -117,6 +152,19 @@ export const createTimeline = (
   return tl;
 };
 
+function TextLines({ lines }: { lines: string[] }) {
+  return (
+    <>
+      {lines.map((line, i) => (
+        <React.Fragment key={i}>
+          {line}
+          {i < lines.length - 1 && <br />}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
 export default function StackCards() {
   const containerRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement[]>([]);
@@ -137,7 +185,7 @@ export default function StackCards() {
   }, []);
 
   return (
-    <section id="section-menu" ref={containerRef} className={styles.pinContainer} aria-label="The BRIM menu">
+    <section id="section-brim-experience" ref={containerRef} className={styles.pinContainer} aria-label="The BRIM experience">
       <div className={styles.cardsWrapper}>
         {STACK_CARDS.map((card, idx) => (
           <div
@@ -149,13 +197,29 @@ export default function StackCards() {
           >
             <img src={card.image} alt="" className={styles.cardImage} loading="lazy" />
             <div className={styles.cardOverlay} />
-            <div className={styles.cardContent}>
-              <div className={styles.cardMeta}>
-                <span className="type-meta">{card.number}</span>
-                <span className={`${styles.trustTag} trust-tag type-meta`}>100% Halal</span>
-              </div>
-              <h2 className={`${styles.cardTitle} type-heading`}>{card.title}</h2>
-              <p className={`${styles.cardDescription} type-body`}>{card.description}</p>
+            <div className={`${styles.cardContent} ${card.editorial ? styles.cardContentEditorial : ""}`}>
+              <h2
+                className={
+                  card.editorial ? styles.cardTitleEditorial : `${styles.cardTitle} type-heading`
+                }
+              >
+                <TextLines lines={card.title} />
+              </h2>
+              {card.description.map((paragraph, pi) => (
+                <p
+                  key={pi}
+                  className={
+                    card.editorial ? styles.cardDescriptionEditorial : `${styles.cardDescription} type-body`
+                  }
+                >
+                  <TextLines lines={paragraph.split("\n")} />
+                </p>
+              ))}
+              <span
+                className={`${styles.cardSmallLine} type-meta ${card.editorial ? styles.cardSmallLineEditorial : ""}`}
+              >
+                {card.smallLine}
+              </span>
             </div>
           </div>
         ))}

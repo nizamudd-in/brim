@@ -8,7 +8,16 @@ import MagneticButton from "@/components/common/MagneticButton";
 import { BRIM_LOCATIONS, LOCATION_IMAGE_FALLBACK } from "@/data/locations";
 import styles from "./WorldJourney.module.css";
 
-const JOURNEY_STOPS = BRIM_LOCATIONS;
+// Restaurant Locator always shows UK locations first, then Pakistan, then
+// any other country added later — driven entirely by each location's own
+// `country` field (not hardcoded restaurant names), so this stays correct
+// automatically as the location list changes. Array.prototype.sort is
+// stable, so the original relative order within each country (as authored
+// in BRIM_LOCATIONS) is preserved.
+const COUNTRY_ORDER: Record<string, number> = { UK: 0, Pakistan: 1 };
+const JOURNEY_STOPS = [...BRIM_LOCATIONS].sort(
+  (a, b) => (COUNTRY_ORDER[a.country] ?? 99) - (COUNTRY_ORDER[b.country] ?? 99)
+);
 
 function handleImageError(e: React.SyntheticEvent<HTMLImageElement>) {
   const img = e.currentTarget;

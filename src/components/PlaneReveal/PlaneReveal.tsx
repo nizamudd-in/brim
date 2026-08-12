@@ -25,9 +25,9 @@ const PATH_D =
 const CITIES: CityStop[] = [
   {
     id: 1,
-    city: "London",
-    title: "Home flat-top",
-    desc: "Where the first patty ever hit the griddle.",
+    city: "Hemel Hempstead",
+    title: "Now Serving",
+    desc: "",
     image: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?q=80&w=700",
     fraction: 0.06,
     tilt: -4,
@@ -35,9 +35,9 @@ const CITIES: CityStop[] = [
   },
   {
     id: 2,
-    city: "Istanbul",
-    title: "Spice route stop",
-    desc: "Sumac pickles, tuned for the Bosphorus crowd.",
+    city: "Luton",
+    title: "Now Serving",
+    desc: "",
     image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=700",
     fraction: 0.3,
     tilt: 3,
@@ -45,9 +45,9 @@ const CITIES: CityStop[] = [
   },
   {
     id: 3,
-    city: "Dubai",
-    title: "Fastest growing",
-    desc: "Triple-checked halal chain, zero compromises.",
+    city: "Hammersmith",
+    title: "Now Serving",
+    desc: "",
     image: "https://images.unsplash.com/photo-1615297928064-24977384d0da?q=80&w=700",
     fraction: 0.52,
     tilt: -6,
@@ -55,9 +55,9 @@ const CITIES: CityStop[] = [
   },
   {
     id: 4,
-    city: "Kuala Lumpur",
-    title: "Night market edition",
-    desc: "Built for the humidity and the late-night crowd.",
+    city: "High Barnet",
+    title: "Now Serving",
+    desc: "",
     image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?q=80&w=700",
     fraction: 0.74,
     tilt: 5,
@@ -65,9 +65,9 @@ const CITIES: CityStop[] = [
   },
   {
     id: 5,
-    city: "Jakarta",
-    title: "Newest counter",
-    desc: "The newest stamp on the BRIM passport.",
+    city: "Dalston",
+    title: "Now Serving",
+    desc: "",
     image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=80&w=700",
     fraction: 0.94,
     tilt: -3,
@@ -188,16 +188,14 @@ export default function PlaneReveal() {
   }, [cityPoints]);
 
   return (
-    <section id="section-locations" ref={containerRef} className={styles.pinContainer} aria-label="BRIM locations, worldwide">
+    <section id="section-locations" ref={containerRef} className={styles.pinContainer} aria-label="Top BRIM stores in the UK">
       <div className={styles.mapBase} />
       <div className="grain-overlay" />
 
       <div className={styles.sectionHeader}>
         <span className={`${styles.eyebrow} type-meta`}>Now Serving</span>
         <h2 className={`${styles.sectionTitle} type-heading`}>
-          One flat-top.
-          <br />
-          Five countries.
+          TOP BRIM STORES
         </h2>
       </div>
 

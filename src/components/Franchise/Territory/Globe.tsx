@@ -9,7 +9,6 @@ import styles from "./Globe.module.css";
 interface GlobeProps {
   locations: TerritoryLocation[];
   activeId: string | null;
-  ariaLabel?: string;
 }
 
 const MUTED_MARKER: [number, number, number] = [0.86, 0.85, 0.82]; // off-white pins
@@ -36,11 +35,7 @@ function buildMarkers(locations: TerritoryLocation[], activeId: string | null): 
  * front, so the globe visibly responds to a selection even though the
  * canvas itself isn't the primary click target.
  */
-export default function Globe({
-  locations,
-  activeId,
-  ariaLabel = "Interactive globe showing BRIM's current UK franchise territory, centred on the United Kingdom. Drag to rotate.",
-}: GlobeProps) {
+export default function Globe({ locations, activeId }: GlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -171,7 +166,7 @@ export default function Globe({
         onPointerUp={endDrag}
         onPointerLeave={endDrag}
         role="img"
-        aria-label={ariaLabel}
+        aria-label="Interactive globe showing BRIM's current UK franchise territory, centred on the United Kingdom. Drag to rotate."
       />
     </div>
   );

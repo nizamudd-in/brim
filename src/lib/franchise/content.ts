@@ -114,24 +114,6 @@ export const WHY_BRIM_PANELS: WhyBrimPanel[] = [
   },
 ];
 
-export interface DashboardMetric {
-  label: string;
-  value: string;
-}
-
-// No franchise-fee/investment/format/timeline figures have been supplied —
-// every value here is intentionally the confirmed-unconfirmed placeholder
-// rather than a guess. Replace individual values only once BRIM supplies
-// them; do not remove the placeholder pattern.
-export const OPPORTUNITY_METRICS: DashboardMetric[] = [
-  { label: "Franchise Fee", value: UNCONFIRMED },
-  { label: "Total Investment", value: UNCONFIRMED },
-  { label: "Store Format", value: UNCONFIRMED },
-  { label: "Space Required", value: UNCONFIRMED },
-  { label: "Territory", value: UNCONFIRMED },
-  { label: "Opening Timeline", value: UNCONFIRMED },
-];
-
 export interface InvestmentStage {
   step: string;
   label: string;

@@ -7,7 +7,6 @@ import FranchiseVideo from "./FranchiseVideo";
 import WhatAreYouBuying from "./WhatAreYouBuying";
 import WhyBrim from "./WhyBrim";
 import StoreFormats from "./StoreFormats";
-import OpportunityDashboard from "./OpportunityDashboard";
 import InvestmentFlow from "./InvestmentFlow";
 import FranchiseModel from "./FranchiseModel";
 import ScrollPlayVideo from "./ScrollPlayVideo";
@@ -59,7 +58,6 @@ export default function FranchisePage() {
       <WhatAreYouBuying />
       <WhyBrim />
       <StoreFormats />
-      <OpportunityDashboard />
       <InvestmentFlow />
       <FranchiseModel />
       <ScrollPlayVideo src="/videos/836886219646533_1786454349.mp4" ariaLabel="The BRIM franchise support system" />

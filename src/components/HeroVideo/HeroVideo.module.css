@@ -4,9 +4,6 @@
   height: 100vh;
   overflow: hidden;
   background-color: var(--color-ink);
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 .videoWrapper {
@@ -51,15 +48,16 @@
 }
 
 .content {
-  position: relative;
+  position: absolute;
+  top: 52%;
+  left: 6vw;
+  transform: translateY(-50%);
   z-index: 4;
-  text-align: center;
-  padding: 0 1.5rem;
-  max-width: 1300px;
+  text-align: left;
+  max-width: 640px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
 }
 
 .meta {
@@ -157,5 +155,35 @@
 @media (prefers-reduced-motion: reduce) {
   .lineInner {
     transform: none;
+  }
+}
+
+/* Same left-aligned composition, just tightened for narrow viewports —
+   two-class selectors here so they reliably win over the global
+   type-display/type-body utility classes without touching those shared
+   rules or adding !important. */
+@media (max-width: 640px) {
+  .content {
+    left: 6vw;
+    right: 6vw;
+    max-width: none;
+  }
+
+  .content .lineInner {
+    font-size: clamp(2.5rem, 13vw, 3.5rem);
+  }
+
+  .content .subtitle {
+    font-size: 1rem;
+    max-width: 32ch;
+    margin-bottom: 1.75rem;
+  }
+
+  .meta {
+    margin-bottom: 1rem;
+  }
+
+  .title {
+    margin-bottom: 1rem;
   }
 }

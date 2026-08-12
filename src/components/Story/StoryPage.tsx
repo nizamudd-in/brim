@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import MagneticButton from "@/components/common/MagneticButton";
-import Globe from "@/components/Franchise/Territory/Globe";
-import type { TerritoryLocation } from "@/lib/franchise/territoryLocations";
 import styles from "./StoryPage.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,38 +17,28 @@ gsap.registerPlugin(ScrollTrigger);
 // sourced from stock.
 // ---------------------------------------------------------------------
 
-// 02 — The Beginning: a cinematic UK -> Pakistan origin sequence, using
-// the two supplied store photographs and the existing Territory globe.
-// Underlying history (UK corporate store May 2021, Pakistan entry March
-// 2023 / first store May 2023) is unchanged from before — just told
-// visually now rather than as a dated three-item list.
-const STORY_BEGINNING_LEAD =
-  "BRIM started with an idea in the UK — a vision for big, juicy burgers built around bold flavour and a distinctive identity. From that first store, the journey crossed borders and reached Pakistan, where BRIM opened its first store and began building the brand locally.";
-
-const ORIGIN_UK = {
-  eyebrow: "The First BRIM",
-  place: "United Kingdom",
-  image: "/images/story/beginning-uk-first-store.jpg",
-  alt: "The first BRIM store storefront, lit up at night, in the United Kingdom",
-  ratio: "1200 / 800",
-};
-
-const ORIGIN_PAKISTAN = {
-  eyebrow: "Brim Arrives",
-  place: "Pakistan",
-  image: "/images/story/beginning-pakistan-first-store.jpg",
-  alt: "The first BRIM store storefront in Pakistan, lit up at night",
-  ratio: "1800 / 2400",
-};
-
-// Real, publicly-documented town/city coordinates standing in for "UK"
-// and "Pakistan" on the globe — Hemel Hempstead (BRIM's first UK store)
-// and Lahore (where BRIM's Pakistan operations are centred) — not
-// invented, same convention the Territory globe itself already uses
-// (city-level markers, not literal store addresses).
-const ORIGIN_GLOBE_LOCATIONS: TerritoryLocation[] = [
-  { id: "uk", name: "United Kingdom", lat: 51.752, lng: -0.469 },
-  { id: "pakistan", name: "Pakistan", lat: 31.5204, lng: 74.3587 },
+const STORY_TIMELINE = [
+  {
+    year: "2021",
+    label: "The Beginning",
+    copy: "Brim Burgers was launched by brothers Amad and Jawad Hassan, with the first corporate store opening in the UK in May 2021.",
+    image: "/images/franchise/ukfirststore1.jpg",
+    alt: "BRIM's first UK storefront, lit up at night",
+  },
+  {
+    year: "2023",
+    label: "BRIM Arrives in Pakistan",
+    copy: "BRIM entered Pakistan in March 2023, with its first Pakistani store opening in May 2023.",
+    image: "/images/franchise/pkfirststore2.jpg",
+    alt: "BRIM's first Pakistani storefront, lit up at night",
+  },
+  {
+    year: "Today",
+    label: "The Journey Continues",
+    copy: "The brand has expanded across multiple locations while developing its franchise and multi-location model.",
+    image: "/images/franchise/globeimg.png",
+    alt: "A globe marking BRIM's growing international footprint",
+  },
 ];
 
 const MISSION_PRINCIPLES = [
@@ -139,9 +127,6 @@ const VALUES = [
 
 export default function StoryPage() {
   const rootRef = useRef<HTMLDivElement>(null);
-  // Which globe marker (UK or Pakistan) is highlighted/rotated-to — driven
-  // by scroll position through the origin sequence below, not a click.
-  const [originActiveId, setOriginActiveId] = useState<string | null>("uk");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -160,28 +145,18 @@ export default function StoryPage() {
             `.${styles.heroSecondaryImageWrap}`,
             `.${styles.whatIsImageFrame}`,
             `.${styles.visionImageFrame}`,
-            `.${styles.originImageFrameUk}`,
-            `.${styles.originImageFramePakistan}`,
-            `.${styles.originLabel}`,
-            `.${styles.originGlobeStage}`,
+            `.${styles.timelineItem}`,
+            `.${styles.timelineImageFrame}`,
+            `.${styles.timelineLine}`,
             `.${styles.missionCard}`,
             `.${styles.diffRow}`,
             `.${styles.valueCard}`,
           ],
-          {
-            opacity: 1,
-            y: 0,
-            yPercent: 0,
-            scale: 1,
-            scaleX: 1,
-            filter: "blur(0px)",
-            clipPath: "inset(0% 0% 0% 0%)",
-          }
+          { opacity: 1, y: 0, yPercent: 0, scale: 1, scaleX: 1, filter: "blur(0px)" }
         );
-        // Reduced motion skips the scroll-driven UK -> Pakistan rotation
-        // below entirely, so show the globe already settled on Pakistan —
-        // the "arrived" end state the sequence would otherwise scroll to.
-        setOriginActiveId("pakistan");
+        gsap.utils
+          .toArray<HTMLElement>(`.${styles.timelineItem}`, root)
+          .forEach((el) => el.classList.add(styles.timelineItemActive));
         return;
       }
 
@@ -232,109 +207,44 @@ export default function StoryPage() {
         }
       );
 
-      // 02 — The Beginning: a non-pinned, scroll-linked UK -> Pakistan
-      // origin sequence. Each stage reveals independently as it scrolls
-      // into view (same per-element ScrollTrigger pattern as 01/03's
-      // image frames above/below) rather than a single fired-once
-      // timeline — the cinematic feel comes from clip-path wipes, a
-      // settle-scale, and a scroll-linked parallax drift, not from
-      // pinning/hijacking scroll.
-      gsap.fromTo(
-        `.${styles.originImageFrameUk}`,
-        { opacity: 0, clipPath: "inset(0% 0% 100% 0%)" },
-        {
-          opacity: 1,
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.1,
-          ease: "power3.inOut",
-          scrollTrigger: { trigger: `.${styles.originImageFrameUk}`, start: "top 80%" },
-        }
-      );
-      gsap.fromTo(
-        `.${styles.originStageUk} .${styles.originLabel}`,
-        { opacity: 0, y: 16 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          delay: 0.25,
-          scrollTrigger: { trigger: `.${styles.originStageUk}`, start: "top 78%" },
-        }
-      );
-
-      gsap.fromTo(
-        `.${styles.originGlobeStage}`,
-        { opacity: 0, scale: 0.92 },
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: `.${styles.originGlobeStage}`, start: "top 82%" },
-        }
-      );
-
-      // The globe rotates from the UK marker toward the Pakistan marker
-      // as the reader scrolls past it, and back again scrolling up — kept
-      // as a plain ScrollTrigger (not part of a tween) since all it does
-      // is flip a bit of React state; gsap.context() tracks and reverts
-      // this exactly like any other ScrollTrigger created inside it.
-      ScrollTrigger.create({
-        trigger: `.${styles.originGlobeStage}`,
-        start: "top 60%",
-        onEnter: () => setOriginActiveId("pakistan"),
-        onLeaveBack: () => setOriginActiveId("uk"),
-      });
-
-      gsap.fromTo(
-        `.${styles.originImageFramePakistan}`,
-        { opacity: 0, clipPath: "inset(0% 0% 100% 0%)" },
-        {
-          opacity: 1,
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.1,
-          ease: "power3.inOut",
-          scrollTrigger: { trigger: `.${styles.originImageFramePakistan}`, start: "top 80%" },
-        }
-      );
-      gsap.fromTo(
-        `.${styles.originStagePakistan} .${styles.originLabel}`,
-        { opacity: 0, y: 16 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          delay: 0.25,
-          scrollTrigger: { trigger: `.${styles.originStagePakistan}`, start: "top 78%" },
-        }
-      );
-
-      // Subtle cinematic drift on both photographs — same scrub treatment
-      // already used for the hero's stripe texture above. .originImage
-      // carries a static 1.1x scale in CSS specifically to leave enough
-      // bleed for this shift without ever exposing an edge.
-      gsap.to(`.${styles.originImageUk}`, {
-        yPercent: -4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: `.${styles.originImageFrameUk}`,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1.2,
-        },
-      });
-      gsap.to(`.${styles.originImagePakistan}`, {
-        yPercent: -4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: `.${styles.originImageFramePakistan}`,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1.2,
-        },
-      });
+      // 02 — How it started: the line draws once the track scrolls into
+      // view, and each milestone (year, dot, image) lights up in
+      // sequence right behind it — a single fired-once timeline, not
+      // scroll-scrubbed, so it plays out quickly and never holds up
+      // scrolling or needs a pin.
+      const timelineItems = gsap.utils.toArray<HTMLElement>(`.${styles.timelineItem}`, root);
+      if (timelineItems.length > 0) {
+        const timelineTl = gsap.timeline({
+          scrollTrigger: { trigger: `.${styles.timelineTrack}`, start: "top 75%" },
+        });
+        timelineTl.fromTo(
+          `.${styles.timelineLine}`,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.9, ease: "power2.inOut" },
+          0
+        );
+        timelineItems.forEach((item, i) => {
+          timelineTl.to(
+            item,
+            {
+              opacity: 1,
+              duration: 0.4,
+              ease: "power2.out",
+              onStart: () => item.classList.add(styles.timelineItemActive),
+            },
+            i * 0.35
+          );
+          const image = item.querySelector<HTMLElement>(`.${styles.timelineImageFrame}`);
+          if (image) {
+            timelineTl.fromTo(
+              image,
+              { opacity: 0, scale: 0.92 },
+              { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out" },
+              i * 0.35 + 0.15
+            );
+          }
+        });
+      }
 
       // 03 — Our vision: image reveal, same treatment as What is BRIM.
       gsap.fromTo(
@@ -468,7 +378,7 @@ export default function StoryPage() {
         </div>
       </section>
 
-      {/* 02 — The Beginning */}
+      {/* 02 — How it started */}
       <section className={styles.section}>
         <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>The Beginning</span>
         <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>
@@ -476,53 +386,28 @@ export default function StoryPage() {
           <br />
           to BRIM.
         </h2>
-        <p className={`${styles.beginningLead} ${styles.reveal}`}>{STORY_BEGINNING_LEAD}</p>
 
-        <div className={styles.originJourney}>
-          <div className={`${styles.originStage} ${styles.originStageUk}`}>
-            <div className={`${styles.originImageFrame} ${styles.originImageFrameUk}`}>
-              <img
-                src={ORIGIN_UK.image}
-                alt={ORIGIN_UK.alt}
-                className={`${styles.originImage} ${styles.originImageUk}`}
-                style={{ aspectRatio: ORIGIN_UK.ratio }}
-              />
+        <div className={styles.timelineTrack}>
+          <span className={styles.timelineLineBase} aria-hidden="true" />
+          <span className={styles.timelineLine} aria-hidden="true" />
+          {STORY_TIMELINE.map((item, i) => (
+            <div
+              key={item.year}
+              className={styles.timelineItem}
+              data-variant={i % 2 === 0 ? "bottom" : "top"}
+            >
+              <span className={styles.timelineDot} aria-hidden="true" />
+              <div className={styles.timelineContent}>
+                <span className={styles.timelineYear}>{item.year}</span>
+                <span className={styles.timelineLabel}>{item.label}</span>
+                <div className={styles.timelineImageFrame}>
+                  <img src={item.image} alt={item.alt} className={styles.timelineImage} />
+                </div>
+                <p className={styles.timelineCopy}>{item.copy}</p>
+              </div>
             </div>
-            <div className={styles.originLabel}>
-              <span className={styles.originLabelEyebrow}>{ORIGIN_UK.eyebrow}</span>
-              <span className={styles.originLabelPlace}>{ORIGIN_UK.place}</span>
-            </div>
-          </div>
-
-          <div className={styles.originGlobeStage}>
-            <Globe
-              locations={ORIGIN_GLOBE_LOCATIONS}
-              activeId={originActiveId}
-              ariaLabel="Globe showing BRIM's journey from its first store in the United Kingdom to its first store in Pakistan"
-            />
-            <span className={styles.originGlobeCaption}>United Kingdom &rarr; Pakistan</span>
-          </div>
-
-          <div className={`${styles.originStage} ${styles.originStagePakistan}`}>
-            <div className={`${styles.originImageFrame} ${styles.originImageFramePakistan}`}>
-              <img
-                src={ORIGIN_PAKISTAN.image}
-                alt={ORIGIN_PAKISTAN.alt}
-                className={`${styles.originImage} ${styles.originImagePakistan}`}
-                style={{ aspectRatio: ORIGIN_PAKISTAN.ratio }}
-              />
-            </div>
-            <div className={styles.originLabel}>
-              <span className={styles.originLabelEyebrow}>{ORIGIN_PAKISTAN.eyebrow}</span>
-              <span className={styles.originLabelPlace}>{ORIGIN_PAKISTAN.place}</span>
-            </div>
-          </div>
+          ))}
         </div>
-
-        <p className={`${styles.originContinues} ${styles.reveal}`}>
-          <span className={styles.originContinuesLine} aria-hidden="true" />
-          The journey continues
-        </p>
       </section>
 
       {/* 03 — Our vision */}
