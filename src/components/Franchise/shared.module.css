@@ -1,0 +1,95 @@
+/* Shared primitives reused across every Franchise section component —
+   kept in one file so the editorial rhythm (eyebrow / heading / lead /
+   section padding) stays identical everywhere instead of drifting between
+   files. Mirrors the type scale already defined in globals.css. */
+
+.section {
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 6vw, 6rem);
+  border-top: 1px solid var(--border-color);
+}
+
+.eyebrow {
+  color: var(--color-green-bright);
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+}
+
+.sectionLead {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.75;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.65;
+  max-width: 42rem;
+  margin-top: 1.5rem;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.unconfirmed {
+  color: var(--color-offwhite-dim);
+  opacity: 0.5;
+  font-style: italic;
+}
+
+.primaryCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-offwhite);
+  color: var(--color-ink);
+  border-radius: 9999px;
+  padding: 0.9rem 2.25rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.primaryCta:hover {
+  background: var(--color-green-bright);
+  color: var(--color-white);
+}
+
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--color-offwhite);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  padding: 0.9rem 2.25rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.secondaryCta:hover {
+  border-color: var(--color-green-bright);
+  color: var(--color-green-bright);
+}

@@ -3,7 +3,7 @@ import LegalPage from "@/components/Legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Cookie Policy | BRIM Burgers",
-  description: "How BRIM Burgers uses cookies across brimburgers.co.uk.",
+  description: "How BRIM Burgers uses cookies across brimburgers.com.",
 };
 
 export default function Page() {
@@ -31,7 +31,7 @@ export default function Page() {
       <h2>Contact</h2>
       <p>
         Questions about this policy? Email{" "}
-        <a href="mailto:hello@brimburgers.co.uk">hello@brimburgers.co.uk</a>.
+        <a href="mailto:info@brimburgers.com">info@brimburgers.com</a>.
       </p>
     </LegalPage>
   );

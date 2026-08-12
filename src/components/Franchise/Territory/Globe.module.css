@@ -1,0 +1,38 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.wrap::before {
+  /* Soft outer halo, sitting behind the canvas. */
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46, 143, 86, 0.16) 0%, rgba(120, 150, 170, 0.06) 45%, transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+}
+
+.canvasReady {
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+.wrap:active .canvas {
+  cursor: grabbing;
+}

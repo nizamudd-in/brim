@@ -1,5 +1,11 @@
 .page {
   background-color: var(--color-ink);
+  /* Scoped brand accent for the new hero visual composition only — the
+     rest of Story (and the rest of the site outside Menu) uses green as
+     its accent, but the reference composition specifically calls for
+     BRIM's orange, so it's scoped here rather than added to :root. */
+  --story-accent: #ff6b00;
+  --story-accent-soft: rgba(255, 107, 0, 0.14);
 }
 
 .eyebrow {
@@ -28,8 +34,15 @@
 /* ---------------------------------------------------------------- */
 
 .hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
   padding: clamp(9rem, 14vw, 12rem) clamp(1.5rem, 6vw, 6rem) clamp(4rem, 8vw, 6rem);
-  max-width: 56rem;
+}
+
+.heroText {
+  max-width: 44rem;
 }
 
 .heroTitle {
@@ -57,6 +70,612 @@
   font-size: clamp(1rem, 1.3vw, 1.25rem);
   margin-top: 1.5rem;
   max-width: 38rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero visual composition — right column only. Editorial stack:      */
+/* stripe texture (behind) -> main image -> secondary image + standard */
+/* card (overlapping) -> signature (finishing detail).                 */
+/* ---------------------------------------------------------------- */
+
+.heroVisual {
+  position: relative;
+}
+
+/* BRIM diagonal stripe texture — same repeating-linear-gradient +      */
+/* radial-mask recipe as MenuAmbientBackground's stripe layers, reused   */
+/* here rather than the bold two-tone hover stripe from the product      */
+/* cards, since this needs to read as a quiet background texture that    */
+/* only partially peeks out, not an attention-grabbing graphic.          */
+.heroStripe {
+  position: absolute;
+  top: -8%;
+  left: -14%;
+  width: 74%;
+  height: 68%;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -35deg,
+    rgba(244, 241, 234, 0.08) 0px,
+    rgba(244, 241, 234, 0.08) 16px,
+    transparent 16px,
+    transparent 58px
+  );
+  mask-image: radial-gradient(circle at 32% 30%, black 40%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 32% 30%, black 40%, transparent 78%);
+  will-change: transform;
+}
+
+/* Frame is the unclipped positioning context (so the secondary image can
+   overlap past its edge for depth); Clip is the inner rounded/overflow-
+   hidden box that holds the actual photo. */
+.heroMainImageFrame {
+  position: relative;
+  z-index: 1;
+  width: 84%;
+  margin-left: auto;
+  margin-right: -4%;
+  aspect-ratio: 3 / 4;
+}
+
+.heroMainImageClip {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(244, 241, 234, 0.06);
+  opacity: 0;
+  filter: blur(12px);
+  transform: scale(0.94);
+}
+
+.heroMainImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  display: block;
+}
+
+/* Warm grill-light + smoke feel over the photo without altering it. */
+.heroMainImageClip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 10, 0) 42%, rgba(10, 10, 10, 0.55) 100%),
+    radial-gradient(120% 90% at 72% 12%, rgba(255, 107, 0, 0.14), transparent 62%);
+}
+
+.heroSecondaryImageWrap {
+  position: absolute;
+  left: -7%;
+  bottom: 7%;
+  z-index: 2;
+  width: 40%;
+  aspect-ratio: 4 / 5;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 107, 0, 0.35);
+  box-shadow: 0 26px 48px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transform: translateY(24px) scale(0.9);
+}
+
+.heroSecondaryImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  display: block;
+}
+
+.heroStandardCard {
+  position: absolute;
+  top: 5%;
+  left: -13%;
+  z-index: 3;
+  max-width: 11.5rem;
+  background: rgba(8, 8, 8, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--story-accent-soft, rgba(255, 107, 0, 0.28));
+  border-radius: 0.9rem;
+  padding: 1rem 1.2rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.heroStandardLabel {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--color-offwhite);
+}
+
+.heroStandardLabel em {
+  font-style: normal;
+  color: var(--story-accent, #ff6b00);
+}
+
+.heroStandardEst {
+  display: block;
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(244, 241, 234, 0.12);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-offwhite-dim);
+  opacity: 0.55;
+}
+
+.heroSignature {
+  margin-top: 1.5rem;
+  width: 84%;
+  margin-left: auto;
+  margin-right: -4%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.heroSignatureLine {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--story-accent, #ff6b00);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  line-height: 1.35;
+  opacity: 0.92;
+}
+
+.heroSignatureBrand {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--color-offwhite-dim);
+  opacity: 0.6;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- */
+/* 01 — What is BRIM?                                                  */
+/* ---------------------------------------------------------------- */
+
+.whatIsGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.whatIsImageFrame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-ink-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 3rem);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.whatIsImage {
+  width: 100%;
+  height: auto;
+  max-height: 26rem;
+  object-fit: contain;
+  display: block;
+}
+
+.whatIsText {
+  max-width: 30rem;
+}
+
+.whatIsLead {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.78;
+  font-size: 1rem;
+  line-height: 1.65;
+  margin-top: 1.25rem;
+}
+
+.whatIsCredo {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-offwhite);
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  line-height: 1.5;
+  margin-top: 1.5rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--color-green-bright);
+}
+
+/* ---------------------------------------------------------------- */
+/* 02 — How it started (editorial timeline)                           */
+/* ---------------------------------------------------------------- */
+
+.timelineTrack {
+  position: relative;
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: clamp(1.5rem, 3vw, 3rem);
+  height: 32rem;
+}
+
+.timelineLineBase {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border-color);
+  transform: translateY(-50%);
+}
+
+.timelineLine {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-green-bright);
+  transform-origin: left center;
+  transform: translateY(-50%) scaleX(0);
+  z-index: 1;
+}
+
+.timelineItem {
+  position: relative;
+  opacity: 0;
+}
+
+.timelineDot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  border: 2px solid var(--border-color);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.timelineItemActive .timelineDot {
+  background: var(--color-green-bright);
+  border-color: var(--color-green-bright);
+  box-shadow: 0 0 0 5px rgba(46, 143, 86, 0.16);
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+.timelineContent {
+  position: absolute;
+  left: 50%;
+  width: 92%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.timelineItem[data-variant="bottom"] .timelineContent {
+  top: calc(50% + 1.75rem);
+}
+
+.timelineItem[data-variant="top"] .timelineContent {
+  bottom: calc(50% + 1.75rem);
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.timelineYear {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite-dim);
+  opacity: 0.4;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1;
+  transition: opacity 0.4s ease, color 0.4s ease;
+}
+
+.timelineItemActive .timelineYear {
+  opacity: 1;
+  color: var(--color-offwhite);
+}
+
+.timelineLabel {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-green-bright);
+  font-size: 0.66rem;
+  margin-top: 0.5rem;
+}
+
+.timelineImageFrame {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: var(--color-ink-soft);
+  height: 9.5rem;
+}
+
+.timelineImage {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.timelineCopy {
+  margin-top: 0.85rem;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.65;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+/* ---------------------------------------------------------------- */
+/* 03 — Our vision                                                     */
+/* ---------------------------------------------------------------- */
+
+.visionGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.visionImageFrame {
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.visionImage {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.visionText {
+  position: relative;
+  max-width: 30rem;
+  padding-left: 1.5rem;
+}
+
+.visionAccentLine {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  left: 0;
+  width: 2px;
+  background: var(--color-green-bright);
+}
+
+.visionLabel {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-green-bright);
+  font-size: 0.68rem;
+  margin-bottom: 1rem;
+}
+
+.visionQuote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-offwhite-dim);
+  opacity: 0.85;
+  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  line-height: 1.55;
+  margin-top: 1.5rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* 04 — Our mission                                                    */
+/* ---------------------------------------------------------------- */
+
+.missionSummaryLabel {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-green-bright);
+  font-size: 0.66rem;
+  margin-top: 1.5rem;
+}
+
+.missionQuote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-offwhite-dim);
+  opacity: 0.85;
+  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  line-height: 1.55;
+  margin-top: 0.75rem;
+  max-width: 36rem;
+}
+
+.missionGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  margin-top: clamp(2.75rem, 5.5vw, 4rem);
+}
+
+.missionCard {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.missionImageFrame {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: var(--color-ink-soft);
+}
+
+.missionImage {
+  max-width: 82%;
+  max-height: 82%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.missionTitle {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  color: var(--color-offwhite);
+  font-size: 1.05rem;
+  margin-top: 1rem;
+}
+
+.missionCopy {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.68;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin-top: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* 05 — What makes BRIM different? (editorial sequence, not a grid)    */
+/* ---------------------------------------------------------------- */
+
+.diffSequence {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.diffRow {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+  padding: clamp(1.75rem, 3.5vw, 2.5rem) 0;
+  border-top: 1px solid var(--border-color);
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.diffSequence .diffRow:last-child {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.diffRowReverse {
+  grid-template-columns: 1.3fr 1fr;
+}
+
+.diffRowReverse .diffText {
+  order: 2;
+}
+
+.diffRowReverse .diffImageFrame {
+  order: 1;
+}
+
+.diffText {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+}
+
+.diffNumber {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--color-offwhite-dim);
+  opacity: 0.3;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.diffLabel {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-green-bright);
+  font-size: 0.7rem;
+}
+
+.diffValue {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(1.35rem, 2.3vw, 1.9rem);
+  margin-top: 0.35rem;
+}
+
+.diffImageFrame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(10rem, 18vw, 14rem);
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: var(--color-ink-soft);
+}
+
+.diffImage {
+  max-width: 90%;
+  max-height: 90%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
 }
 
 /* ---------------------------------------------------------------- */
@@ -260,10 +879,179 @@
     margin-left: auto;
     margin-right: auto;
   }
+
+  /* Tablet: still side-by-side, just tighter — pull the floating card's
+     offset in so it can't reach into the text column at narrower widths. */
+  .heroStandardCard {
+    left: -9%;
+    max-width: 9.5rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .heroSecondaryImageWrap {
+    left: -5%;
+    width: 38%;
+  }
+
+  .missionGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .timelineImageFrame {
+    height: 7.5rem;
+  }
 }
 
 @media (max-width: 640px) {
   .valueGrid {
     grid-template-columns: 1fr;
+  }
+
+  .missionGrid {
+    grid-template-columns: 1fr;
+    max-width: 22rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Brand-story sections (01-05): stack to a single column, image first —
+   same breakpoint as the hero's own stack, for a consistent hand-off. */
+@media (max-width: 768px) {
+  .whatIsGrid,
+  .visionGrid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .whatIsText,
+  .visionText {
+    max-width: none;
+    margin-top: clamp(2rem, 6vw, 2.75rem);
+  }
+
+  .whatIsImage {
+    max-height: none;
+  }
+
+  /* Timeline: the horizontal 3-column line-and-dot layout doesn't
+     translate to a narrow viewport — becomes the plain vertical stack
+     the brief asks for (2021 -> 2023 -> Today), reusing the same
+     dot/line visual language as the vertical timelines elsewhere on the
+     site (e.g. Store Development Timeline). */
+  .timelineTrack {
+    height: auto;
+    display: block;
+    padding-left: 2.25rem;
+  }
+
+  .timelineLineBase,
+  .timelineLine {
+    top: 0.4rem;
+    bottom: 0.4rem;
+    left: 0.55rem;
+    right: auto;
+    width: 1px;
+    height: auto;
+    transform: none;
+    transform-origin: top center;
+  }
+
+  .timelineLine {
+    transform: scaleY(0);
+  }
+
+  .timelineItem {
+    margin-bottom: 2.75rem;
+  }
+
+  .timelineItem:last-child {
+    margin-bottom: 0;
+  }
+
+  .timelineDot {
+    top: 0.3rem;
+    left: -1.7rem;
+  }
+
+  .timelineContent,
+  .timelineItem[data-variant="top"] .timelineContent,
+  .timelineItem[data-variant="bottom"] .timelineContent {
+    position: static;
+    width: auto;
+    transform: none;
+    text-align: left;
+    display: block;
+  }
+
+  .diffRow,
+  .diffRowReverse {
+    grid-template-columns: 1fr;
+  }
+
+  .diffRowReverse .diffText,
+  .diffRowReverse .diffImageFrame,
+  .diffText,
+  .diffImageFrame {
+    order: 0;
+  }
+
+  .diffImageFrame {
+    order: -1;
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Mobile: stack the visual composition below the story text. The
+   standard card switches from an absolute overlap to a normal in-flow
+   block — since it's already the first element inside .heroVisual, it
+   naturally lands between the text and the main image once stacked. */
+@media (max-width: 768px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .heroText {
+    max-width: none;
+  }
+
+  .heroVisual {
+    margin-top: clamp(2.5rem, 8vw, 3.5rem);
+  }
+
+  .heroStripe {
+    top: 6rem;
+    left: -8%;
+    width: 90%;
+    height: 42%;
+  }
+
+  .heroStandardCard {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-bottom: 1.25rem;
+    max-width: none;
+    width: fit-content;
+  }
+
+  .heroMainImageFrame {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .heroSecondaryImageWrap {
+    left: 6%;
+    bottom: -10%;
+    width: 50%;
+  }
+
+  .heroSignature {
+    width: 100%;
+    margin-right: 0;
+    margin-top: 2.75rem;
   }
 }

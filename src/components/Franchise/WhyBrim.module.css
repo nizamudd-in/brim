@@ -1,0 +1,153 @@
+.section {
+  position: relative;
+  border-top: 1px solid var(--border-color);
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  overflow: hidden;
+}
+
+.intro {
+  padding: 0 clamp(1.5rem, 6vw, 6rem);
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+/* ---------------------------------------------------------------- */
+/* Horizontal (desktop, motion-enabled)                                */
+/* ---------------------------------------------------------------- */
+
+.trackHorizontal {
+  display: flex;
+  width: 400%;
+  height: 34rem;
+}
+
+.trackHorizontal .panel {
+  width: 25%;
+  height: 100%;
+  padding: 0 clamp(1.5rem, 6vw, 6rem);
+}
+
+/* ---------------------------------------------------------------- */
+/* Vertical (mobile / reduced-motion)                                  */
+/* ---------------------------------------------------------------- */
+
+.trackVertical {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 5vw, 3.5rem);
+  padding: 0 clamp(1.5rem, 6vw, 6rem);
+}
+
+.trackVertical .panel {
+  height: auto;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.panelImageWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  /* Fills any letterbox space object-fit: contain leaves around images
+     that don't match this box's ratio — reads as an intentional dark
+     matte rather than a gap, since the 4 supplied photos mix landscape
+     (~1.33–1.41) and one portrait (0.8) source image. */
+  background: var(--color-ink);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.35s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Mobile/reduced-motion fallback: no fixed ratio at all — the image's own
+   intrinsic width/height determines the box, so the complete photo is
+   always shown regardless of its orientation, never cropped to fit a
+   preset shape. */
+.trackVertical .panelImageWrap {
+  display: block;
+}
+
+.panel:hover .panelImageWrap {
+  border-color: var(--color-green-bright);
+  box-shadow: 0 34px 70px rgba(0, 0, 0, 0.5);
+  transform: translateY(-4px);
+}
+
+.panelImage {
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Desktop/horizontal: the shared box has a fixed height (needed for the
+   pinned track to have a stable size), so images fit within it via
+   contain — shown at full size, never cropped, letterboxed rather than
+   cut off when their ratio doesn't match the box. */
+.trackHorizontal .panelImage {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Vertical/mobile: no shared height constraint, so the image can simply
+   render at its natural ratio — width fills the card, height follows. */
+.trackVertical .panelImage {
+  width: 100%;
+  height: auto;
+}
+
+.panel:hover .panelImage {
+  transform: scale(1.03);
+}
+
+.panelBody {
+  flex: 0 0 auto;
+}
+
+.panelNumber {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-green-bright);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+}
+
+.panelTag {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-offwhite-dim);
+  opacity: 0.6;
+  font-size: 0.68rem;
+  margin-top: 0.35rem;
+}
+
+.panelTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  margin-top: 0.6rem;
+}
+
+.panelCopy {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.75;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  margin-top: 0.6rem;
+  max-width: 26rem;
+}

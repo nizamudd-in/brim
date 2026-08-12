@@ -121,14 +121,21 @@ export default function Footer() {
         <div className={`${styles.col} ${styles.reveal}`}>
           <h3 className={styles.colTitle}>Contact</h3>
           <p className={styles.text}>
-            <a href="mailto:hello@brimburgers.co.uk" className="link-underline" data-cursor-hover>
-              hello@brimburgers.co.uk
+            <a href="mailto:info@brimburgers.com" className="link-underline" data-cursor-hover>
+              info@brimburgers.com
             </a>
           </p>
           <p className={styles.text}>
-            <a href="tel:+441234567890" className="link-underline" data-cursor-hover>
-              +441234567890
+            <a href="tel:+442034429794" className="link-underline" data-cursor-hover>
+              0203 442 9794
             </a>
+          </p>
+          <p className={styles.address}>
+            1c Amberside, Wood Lane
+            <br />
+            Hemel Hempstead, Hertfordshire
+            <br />
+            HP2 4TP
           </p>
         </div>
 

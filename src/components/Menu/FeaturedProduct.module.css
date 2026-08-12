@@ -12,19 +12,30 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
   box-shadow: 0 30px 64px rgba(0, 0, 0, 0.55);
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(28px) scale(1);
   filter: blur(10px);
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.4s ease;
 }
 
+/* Same premium lift as the non-featured cards (ProductCard.module.css) —
+   featured must feel identical, not a different treatment.
+   `!important` on transform only: MenuSections.tsx's GSAP scale-in
+   reveal for `[data-reveal-featured]` leaves a persistent inline
+   `transform` on this element after it settles, and an inline style
+   otherwise beats any stylesheet rule — including :hover — regardless
+   of specificity. */
 .featured:hover {
+  transform: translateY(-8px) scale(1.018) !important;
   border-color: rgba(255, 107, 0, 0.28);
   box-shadow:
     0 38px 76px rgba(0, 0, 0, 0.6),
     0 0 0 1px rgba(255, 107, 0, 0.12),
     0 0 56px rgba(255, 107, 0, 0.1);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .featuredHidden {
@@ -54,7 +65,7 @@
 
 .imageWrapper {
   position: relative;
-  min-height: clamp(280px, 32vw, 440px);
+  min-height: clamp(320px, 34vw, 480px);
   background: radial-gradient(
     130% 110% at 50% 90%,
     rgba(255, 107, 0, 0.06) 0%,
@@ -66,10 +77,15 @@
 
 /* Inner box — `overflow: hidden` scopes it as the clip boundary for the
    decorative layers below (see ProductCard.module.css, same pattern),
-   so they can never bleed into the badges/button or the text below. */
+   so they can never bleed into the badges/button or the text below.
+   The generous top/bottom inset (vs. left/right) is what keeps the
+   burger well clear of the card's top/bottom edges — object-fit: contain
+   on `.image` then fits within whatever box this leaves, so the burger
+   lands at roughly 55-65% of the wrapper's height with real breathing
+   room, instead of the ~1rem inset that let it crowd the whole panel. */
 .imageInner {
   position: absolute;
-  inset: clamp(1rem, 2.5vw, 1.75rem);
+  inset: clamp(3.5rem, 9vw, 5.5rem) clamp(2rem, 5vw, 3.5rem);
   overflow: hidden;
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -92,13 +108,19 @@
       #f2f2f2 13px,
       #f2f2f2 26px
     );
+  background-position: 0 0, 0 0;
   opacity: 0;
-  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: contrast(1) brightness(1);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    background-position 6s linear;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .featured:hover .imageInner::before {
     opacity: 1;
+    filter: contrast(1.08) brightness(1.03);
+    background-position: 0 0, 48px 0;
   }
 }
 
@@ -158,6 +180,12 @@
   z-index: 2;
   width: 2.15rem;
   height: 2.15rem;
+  transform: scale(1);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.featured:hover .favButton {
+  transform: scale(1.05);
 }
 
 .addButton {
@@ -176,11 +204,19 @@
   border: none;
   cursor: pointer;
   box-shadow: 0 12px 28px rgba(255, 107, 0, 0.42), 0 0 0 5px var(--menu-bg-soft, #111111);
-  transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .featured:hover .addButton {
+  transform: scale(1.1);
   box-shadow: 0 16px 36px rgba(255, 107, 0, 0.55), 0 0 0 5px var(--menu-bg-soft, #111111);
+}
+
+/* Extra response when the pointer is on the button itself, not just the
+   card — matches ProductCard's non-featured behavior. */
+.featured:hover .addButton:hover {
+  transform: scale(1.16);
 }
 
 .addIcon {
@@ -289,7 +325,15 @@
   }
 
   .imageWrapper {
-    min-height: clamp(260px, 70vw, 380px);
+    min-height: clamp(280px, 78vw, 420px);
+  }
+
+  /* Card is nearly full-width here (single column), so the same rem-based
+     inset from desktop would leave far too much side padding relative to
+     top/bottom — scale by viewport width instead so the burger keeps
+     proportional breathing room on both axes at tablet size. */
+  .imageInner {
+    inset: clamp(2.75rem, 11vw, 4rem) clamp(2rem, 9vw, 3.25rem);
   }
 }
 
@@ -304,5 +348,13 @@
 
   .name {
     font-size: clamp(1.4rem, 6vw, 1.9rem);
+  }
+
+  .imageWrapper {
+    min-height: clamp(240px, 82vw, 340px);
+  }
+
+  .imageInner {
+    inset: clamp(2.25rem, 11vw, 3.25rem) clamp(1.5rem, 8vw, 2.5rem);
   }
 }

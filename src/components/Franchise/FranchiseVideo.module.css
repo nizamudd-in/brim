@@ -1,0 +1,26 @@
+.section {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  max-height: 56.25vw; /* keeps very wide/short viewports from over-cropping a 16:9 clip */
+  min-height: 22rem;
+  overflow: hidden;
+  background: var(--color-ink);
+  border-top: 1px solid var(--border-color);
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section {
+    opacity: 1;
+  }
+}

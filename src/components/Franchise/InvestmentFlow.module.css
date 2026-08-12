@@ -1,0 +1,541 @@
+.section {
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 6vw, 6rem);
+  border-top: 1px solid var(--border-color);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.005em;
+}
+
+.headingAccent {
+  display: inline-block;
+  color: var(--color-green-bright);
+}
+
+.headingAccent::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  background: var(--color-green-bright);
+  border-radius: 2px;
+  margin-top: 0.7rem;
+}
+
+.lead {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.72;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  max-width: 32rem;
+  margin-top: 1.25rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Dashboard: flow (left) + info cards (right)                        */
+/* ---------------------------------------------------------------- */
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(13rem, 17rem) 1fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  margin-top: clamp(2.75rem, 5.5vw, 4rem);
+  align-items: start;
+}
+
+/* ---- Investment flow (left) ---- */
+
+.track {
+  position: relative;
+  padding-left: 1.9rem;
+}
+
+.line {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0.5rem;
+  width: 1px;
+  background: var(--color-green-bright);
+  transform-origin: top center;
+  transform: scaleY(0);
+}
+
+.stage {
+  position: relative;
+  padding-bottom: 0.85rem;
+  opacity: 0;
+}
+
+.stage:last-child {
+  padding-bottom: 0;
+}
+
+.dot {
+  position: absolute;
+  top: 1.1rem;
+  left: -1.9rem;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  border: 2px solid var(--border-color);
+  z-index: 1;
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stageActive .dot {
+  background: var(--color-green-bright);
+  border-color: var(--color-green-bright);
+  box-shadow: 0 0 0 4px rgba(46, 143, 86, 0.16);
+  transform: scale(1.1);
+}
+
+.stageCard {
+  background: var(--color-ink-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 0.85rem;
+  padding: 0.7rem 0.95rem;
+  transition: border-color 0.4s ease, background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.stageActive .stageCard {
+  border-color: rgba(46, 143, 86, 0.5);
+  background: var(--color-ink);
+  box-shadow: 0 12px 28px rgba(46, 143, 86, 0.1);
+}
+
+.stepNumber {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--color-offwhite-dim);
+  opacity: 0.5;
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  transition: opacity 0.4s ease, color 0.4s ease;
+}
+
+.stageActive .stepNumber {
+  opacity: 1;
+  color: var(--color-green-bright);
+}
+
+.stepLabel {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite-dim);
+  opacity: 0.7;
+  font-size: 0.92rem;
+  margin-top: 0.2rem;
+  transition: opacity 0.4s ease, color 0.4s ease;
+}
+
+.stageActive .stepLabel {
+  opacity: 1;
+  color: var(--color-offwhite);
+}
+
+.stepValue {
+  display: block;
+  font-family: var(--font-sans);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.45;
+  font-size: 0.68rem;
+  margin-top: 0.25rem;
+}
+
+/* ---- Info cards (right) ---- */
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background: var(--color-ink-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 1.1rem;
+  padding: 1.1rem 1.25rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.card:hover {
+  border-color: rgba(46, 143, 86, 0.4);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+.cardNumber {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.68rem;
+  color: var(--color-green-bright);
+}
+
+.cardIcon {
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgba(46, 143, 86, 0.08);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-green-bright);
+}
+
+.cardIcon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+.cardRows {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin-top: 0.7rem;
+}
+
+.cardRow {
+  display: flex;
+  flex-direction: column;
+  min-width: 7.5rem;
+}
+
+.cardRowLabel {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.66rem;
+  color: var(--color-offwhite-dim);
+  opacity: 0.8;
+}
+
+.cardRowValue {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--color-green-bright);
+  font-size: 0.88rem;
+  margin-top: 0.15rem;
+}
+
+.cardRowSub {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.55;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  margin-top: 0.1rem;
+  max-width: 15rem;
+}
+
+.cardTagList {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.cardTag {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.66rem;
+  color: var(--color-offwhite-dim);
+  background: rgba(244, 241, 234, 0.04);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  padding: 0.32rem 0.75rem;
+}
+
+.cardFootnote {
+  margin-top: 0.85rem;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.5;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  max-width: 34rem;
+}
+
+.cardArrow {
+  flex-shrink: 0;
+  align-self: center;
+  margin-left: auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-offwhite-dim);
+  opacity: 0.6;
+  font-size: 0.85rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Whilst we build, we're with you — support hub                      */
+/* ---------------------------------------------------------------- */
+
+.buildSupport {
+  margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  padding-top: clamp(3rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.buildHeading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  line-height: 1.04;
+}
+
+.buildSupport .lead {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.hub {
+  position: relative;
+  width: min(36rem, 92vw);
+  aspect-ratio: 1;
+  margin: clamp(3rem, 7vw, 4.5rem) auto 0;
+  --radius: 13.5rem;
+}
+
+.hubCore {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, var(--color-ink-soft), var(--color-ink));
+  border: 1px solid var(--color-green-bright);
+  box-shadow: 0 0 44px rgba(46, 143, 86, 0.22), inset 0 0 18px rgba(46, 143, 86, 0.12);
+  z-index: 2;
+  opacity: 0;
+}
+
+.hubMark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+}
+
+/* Outer positioning wrapper — static rotate, never touched by GSAP. */
+.wire {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 1px;
+  height: var(--radius);
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(var(--node-angle));
+  z-index: 1;
+}
+
+/* Inner line — the actual GSAP scaleY target. */
+.wireLine {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, var(--color-green-bright), rgba(46, 143, 86, 0.08));
+  transform-origin: bottom center;
+  transform: scaleY(0);
+}
+
+.node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9rem;
+  margin-left: -4.5rem;
+  transform: translateY(-50%) rotate(var(--node-angle)) translate(0, calc(-1 * var(--radius))) rotate(calc(-1 * var(--node-angle)));
+  z-index: 2;
+  text-align: center;
+}
+
+.nodeInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+}
+
+.nodeDot {
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-ink-soft);
+  border: 1px solid var(--border-color);
+  color: var(--color-offwhite-dim);
+  transition: border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease, background-color 0.4s ease;
+}
+
+.nodeDot svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.nodeActive .nodeDot {
+  border-color: var(--color-green-bright);
+  color: var(--color-green-bright);
+  background: var(--color-ink);
+  box-shadow: 0 0 0 5px rgba(46, 143, 86, 0.14);
+}
+
+.nodeLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nodeTitle {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  color: var(--color-offwhite);
+}
+
+.nodeDesc {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 0.66rem;
+  line-height: 1.4;
+  color: var(--color-offwhite-dim);
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------------- */
+/* Responsive                                                          */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .track {
+    max-width: 26rem;
+  }
+
+  .hub {
+    --radius: 11rem;
+    width: min(30rem, 88vw);
+  }
+
+  .node {
+    width: 7.5rem;
+    margin-left: -3.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    flex-wrap: wrap;
+  }
+
+  .cardArrow {
+    display: none;
+  }
+
+  .hub {
+    --radius: 0;
+    width: 100%;
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  .hubCore {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+  }
+
+  .wire {
+    display: none;
+  }
+
+  .node {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-left: 0;
+    transform: none;
+    width: 100%;
+    max-width: 18rem;
+  }
+}

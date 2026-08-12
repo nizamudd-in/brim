@@ -1,0 +1,339 @@
+/* ---------------------------------------------------------------- */
+/* Hero: heading/lead + restaurant photo                              */
+/* ---------------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.restaurantFrame {
+  position: relative;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+
+.restaurantFrame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0) 60%, rgba(10, 10, 10, 0.35) 100%);
+  pointer-events: none;
+}
+
+.restaurantImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* ---------------------------------------------------------------- */
+/* Framework: tab nav + diagram / mobile stack                        */
+/* ---------------------------------------------------------------- */
+
+.framework {
+  margin-top: clamp(4rem, 8vw, 6rem);
+}
+
+.tabRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  row-gap: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.1rem;
+  margin-bottom: clamp(3rem, 7vw, 5.5rem);
+}
+
+.tab {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-offwhite-dim);
+  opacity: 0.5;
+  padding: 0 0 0.9rem;
+  position: relative;
+  transition: color 0.3s ease, opacity 0.3s ease;
+}
+
+.tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-green-bright);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.tabActive {
+  color: var(--color-green-bright);
+  opacity: 1;
+}
+
+.tabActive::after {
+  transform: scaleX(1);
+}
+
+/* ---- Desktop diagram ---- */
+
+.diagram {
+  display: grid;
+  grid-template-columns: 1fr clamp(18rem, 28vw, 24rem) 1fr;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 3rem);
+  min-height: 24rem;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.pillar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: right;
+  font: inherit;
+  color: inherit;
+  opacity: 0;
+  transform: translateY(16px);
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.pillarRight {
+  flex-direction: row-reverse;
+  text-align: left;
+}
+
+.pillarIcon {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  background: rgba(46, 143, 86, 0.08);
+  color: var(--color-green-bright);
+  transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pillarIcon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.pillarText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.pillarLabel {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-offwhite);
+  transition: color 0.3s ease;
+}
+
+.pillarDesc {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--color-offwhite-dim);
+  opacity: 0.65;
+  max-width: 15rem;
+  transition: opacity 0.3s ease;
+}
+
+.pillarRight .pillarDesc {
+  margin-left: auto;
+}
+
+.pillarActive .pillarIcon {
+  border-color: var(--color-green-bright);
+  background: rgba(46, 143, 86, 0.2);
+  box-shadow: 0 0 0 6px rgba(46, 143, 86, 0.12);
+}
+
+.pillarActive .pillarLabel {
+  color: var(--color-green-bright);
+}
+
+.pillarActive .pillarDesc {
+  opacity: 1;
+}
+
+.wire {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(1.5rem, 3vw, 3rem);
+  height: 1px;
+  background: rgba(255, 255, 255, 0.15);
+  transform-origin: left center;
+  transition: background-color 0.35s ease;
+}
+
+.pillarRight .wire {
+  transform-origin: right center;
+}
+
+.wireDot {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-green-bright);
+  opacity: 0.5;
+  transform: translateY(-50%);
+  transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+}
+
+.pillarRight .wireDot {
+  right: auto;
+  left: 0;
+}
+
+.pillarActive .wire {
+  background: var(--color-green-bright);
+}
+
+.pillarActive .wireDot {
+  opacity: 1;
+  transform: translateY(-50%) scale(1.5);
+  box-shadow: 0 0 8px var(--color-green-bright);
+}
+
+/* ---- Central hub (shared by desktop diagram + mobile stack) ---- */
+
+.hub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spine {
+  display: none;
+}
+
+.pedestalGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110%;
+  aspect-ratio: 1 / 1;
+  background: radial-gradient(circle at center, rgba(46, 143, 86, 0.15) 0%, transparent 60%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pedestalBase {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  width: 60%;
+  aspect-ratio: 3 / 1;
+  background: radial-gradient(ellipse at center, rgba(46, 143, 86, 0.15), transparent 70%);
+  border: 1px solid rgba(46, 143, 86, 0.15);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hubImg {
+  position: relative;
+  z-index: 2;
+  width: clamp(16rem, 28vw, 24rem);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.4));
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------------------------------------------------------------- */
+/* Mobile stack                                                       */
+/* ---------------------------------------------------------------- */
+
+.mobileStack {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .diagram {
+    display: none;
+  }
+
+  .tabRow {
+    display: none;
+  }
+
+  .mobileStack {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .mobileStack .hub {
+    margin-bottom: 1.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .pillarCard {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .pillarCard .pillarIcon {
+    background: rgba(46, 143, 86, 0.08);
+  }
+
+  .pillarCard .pillarDesc {
+    opacity: 0.7;
+    max-width: none;
+  }
+}

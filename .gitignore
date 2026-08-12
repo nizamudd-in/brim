@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,3 +43,24 @@ next-env.d.ts
 
 public/images/product_images1/
 public/images/product_images2/
+public/images/storevary/
+
+# Raw/unprocessed media dumps — not used by the deployed app. A prior commit
+# accidentally added ~2GB of these (recommmended_images/ alone was 2.0GB),
+# which broke `git push` (RPC failed; HTTP 500) because GitHub couldn't
+# accept the payload. Real site assets always live under public/; nothing
+# outside it should ever need to be committed.
+/recommmended_images/
+/Social Media Posts/
+/BRIM Website data/
+
+# Loose raw exports occasionally dropped at the repo root (camera originals,
+# ad-hoc video cuts, AI-generated candidate images) — never real site assets.
+/*.heic
+/*.HEIC
+/*.mov
+/*.MOV
+/*.mp4
+/*.png
+/*.jpg
+/*.jpeg

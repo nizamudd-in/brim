@@ -9,6 +9,8 @@ interface MagneticButtonProps {
   onClick?: () => void;
   as?: "button" | "a";
   href?: string;
+  target?: string;
+  rel?: string;
   ariaLabel?: string;
   strength?: number;
 }
@@ -23,6 +25,8 @@ export default function MagneticButton({
   onClick,
   as = "button",
   href,
+  target,
+  rel,
   ariaLabel,
   strength = 0.4,
 }: MagneticButtonProps) {
@@ -73,6 +77,8 @@ export default function MagneticButton({
     <Tag
       ref={ref}
       href={as === "a" ? href : undefined}
+      target={as === "a" ? target : undefined}
+      rel={as === "a" ? rel : undefined}
       onClick={onClick}
       aria-label={ariaLabel}
       className={className}

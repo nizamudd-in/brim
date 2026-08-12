@@ -1,0 +1,148 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  max-width: 1320px;
+  margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+}
+
+/* ---------------------------------------------------------------- */
+/* Globe column                                                       */
+/* ---------------------------------------------------------------- */
+
+.globeCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.globeStage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.tooltip {
+  position: absolute;
+  top: 8%;
+  right: 6%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  background: rgba(10, 10, 10, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(46, 143, 86, 0.35);
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  animation: tooltipIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tooltipIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    animation: none;
+  }
+}
+
+.tooltipBrand {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-green-bright);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+
+.tooltipName {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-offwhite);
+  font-size: 0.82rem;
+}
+
+.markerList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  list-style: none;
+  max-width: 30rem;
+}
+
+.markerItem {
+  opacity: 0;
+}
+
+.pointingAt {
+  text-align: center;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.55;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  min-height: 2.6em;
+}
+
+.pointingAt strong {
+  display: inline-block;
+  margin-top: 0.15rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--color-green-bright);
+  opacity: 1;
+  font-size: 1rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Form column                                                        */
+/* ---------------------------------------------------------------- */
+
+.formCol {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .globeCol {
+    order: 1;
+  }
+
+  .formCol {
+    order: 2;
+    max-width: 30rem;
+    margin: 0 auto;
+  }
+
+  .tooltip {
+    top: 4%;
+    right: 4%;
+  }
+}
+
+@media (max-width: 480px) {
+  .markerList {
+    gap: 0.4rem;
+  }
+}

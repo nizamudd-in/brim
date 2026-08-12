@@ -87,6 +87,19 @@ export default function FranchiseSection() {
         </p>
       </div>
 
+      {/* Real storefront, not stock photography — concrete proof behind the
+          "repeatable system" claim above, and the one thing this section
+          was missing before: an actual BRIM. */}
+      <div className={`${styles.visual} ${styles.reveal}`}>
+        <img
+          src="/images/franchise/brim-storefront-night.jpg"
+          alt="A BRIM Burgers storefront, lit up at night with the flagship signage"
+          className={styles.visualImg}
+        />
+        <div className={styles.visualOverlay} aria-hidden="true" />
+        <span className={styles.visualCaption}>A real BRIM storefront</span>
+      </div>
+
       <div className={`${styles.statsGrid} ${styles.reveal}`}>
         {STATS.map((stat) => (
           <div key={stat.label} className={styles.statCard}>

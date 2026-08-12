@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
@@ -27,6 +28,19 @@ export const useGSAPScroll = () => {
 
 export default function GSAPProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
+  const pathname = usePathname();
+  const refreshTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // Hoisted out of the mount effect so the route-change effect below can
+  // reuse the exact same debounced sort()+refresh() pass instead of
+  // duplicating it.
+  const requestRefresh = useCallback(() => {
+    clearTimeout(refreshTimeoutRef.current);
+    refreshTimeoutRef.current = setTimeout(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    }, 150);
+  }, []);
 
   useEffect(() => {
     // 1. Initialize Lenis Smooth Scroll
@@ -78,14 +92,18 @@ export default function GSAPProvider({ children }: { children: React.ReactNode }
     // real DOM order, and confirmed fixed by calling ScrollTrigger.sort()
     // (GSAP's documented remedy for exactly this creation-order-vs-DOM-
     // order mismatch) before refreshing.
-    let refreshTimeout: ReturnType<typeof setTimeout>;
-    const requestRefresh = () => {
-      clearTimeout(refreshTimeout);
-      refreshTimeout = setTimeout(() => {
-        ScrollTrigger.sort();
-        ScrollTrigger.refresh();
-      }, 150);
-    };
+    //
+    // This mount effect only ever runs once for the whole app (GSAPProvider
+    // lives in the root layout, not per-page), so `window.addEventListener
+    // ("load", ...)` and `document.fonts.ready` below only ever fire around
+    // the very first real page load — never again on a client-side route
+    // change. Each page's own pinned sections (StackCards, SplitSlider,
+    // DiagonalGallery, PlaneReveal, ...) *do* re-register fresh
+    // ScrollTriggers on every mount, but without a corrective sort()+
+    // refresh() pass afterward, the exact creation-order-vs-DOM-order bug
+    // described above recurs on every client-side navigation to a page
+    // with pinned sections — see the `pathname`-keyed effect below, which
+    // re-runs this same pass on every route change.
 
     // Guaranteed pass once every section's own effect has had a chance to
     // run and register its ScrollTrigger, regardless of font/video timing.
@@ -107,7 +125,7 @@ export default function GSAPProvider({ children }: { children: React.ReactNode }
 
     // Cleanup on unmount
     return () => {
-      clearTimeout(refreshTimeout);
+      clearTimeout(refreshTimeoutRef.current);
       window.removeEventListener("load", requestRefresh);
       window.removeEventListener("resize", requestRefresh);
 
@@ -120,7 +138,16 @@ export default function GSAPProvider({ children }: { children: React.ReactNode }
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [requestRefresh]);
+
+  // Re-run the same corrective sort()+refresh() pass after every
+  // client-side route change (see the long comment above) — without this,
+  // a newly-mounted page's pinned sections keep whatever mis-ordered pin
+  // measurements they got at creation time, which can show up as a blank
+  // gap where a pinned section's content should be.
+  useEffect(() => {
+    requestRefresh();
+  }, [pathname, requestRefresh]);
 
   return (
     <GSAPContext.Provider value={{ lenisRef }}>

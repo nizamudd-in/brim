@@ -2,13 +2,14 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
+import { getWhatsAppNumber } from "@/lib/whatsapp";
 import styles from "./WhatsAppButton.module.css";
 
-const WHATSAPP_NUMBER = "441234567890";
 const MESSAGE = encodeURIComponent("Hi BRIM! I'd like to know more.");
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
+  const WHATSAPP_NUMBER = getWhatsAppNumber();
 
   // The Franchise page has its own richer sticky CTA cluster that already
   // includes a WhatsApp entry — avoid stacking two floating widgets in

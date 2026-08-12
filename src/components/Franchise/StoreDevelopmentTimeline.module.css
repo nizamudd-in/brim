@@ -1,0 +1,278 @@
+/* ---------------------------------------------------------------- */
+/* Section — its own, tighter vertical rhythm than shared.section's   */
+/* 4-7rem padding; this composition is meant to read as one compact   */
+/* unit, not a full-height editorial block.                           */
+/* ---------------------------------------------------------------- */
+
+.section {
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 6vw, 6rem);
+  border-top: 1px solid var(--border-color);
+}
+
+/* ---------------------------------------------------------------- */
+/* Header — restrained, not oversized                                 */
+/* ---------------------------------------------------------------- */
+
+.header {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(2.25rem, 4vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+.lead {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: var(--color-offwhite-dim);
+  opacity: 0.68;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  max-width: 34rem;
+  margin-top: 0.75rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Horizontal timeline (desktop + tablet)                             */
+/* ---------------------------------------------------------------- */
+
+.track {
+  position: relative;
+  max-width: 1280px;
+  margin: clamp(1.75rem, 3.5vw, 2.5rem) auto 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  height: 11rem;
+}
+
+.stage {
+  position: relative;
+}
+
+/* Static neutral base line — always visible, independent of the
+   scroll-triggered green draw-in, so the sequence still reads as
+   "connected" before the animation plays (e.g. reduced-motion, or a
+   direct deep link that lands mid-page). */
+.segmentBase {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border-color);
+  transform: translateY(-50%);
+}
+
+.segment {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-green-bright);
+  transform-origin: left center;
+  transform: translateY(-50%) scaleX(0);
+  z-index: 1;
+}
+
+.stage:first-child .segmentBase,
+.stage:first-child .segment {
+  left: 50%;
+}
+
+.stage:last-child .segmentBase,
+.stage:last-child .segment {
+  right: 50%;
+}
+
+.tick {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 0.7rem;
+  background: var(--border-color);
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: center;
+  z-index: 1;
+}
+
+.stage[data-variant="top"] .tick {
+  bottom: calc(50% + 1px);
+}
+
+.stage[data-variant="bottom"] .tick {
+  top: calc(50% + 1px);
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  border: 2px solid var(--border-color);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.dotActive {
+  background: var(--color-green-bright);
+  border-color: var(--color-green-bright);
+  box-shadow: 0 0 0 4px rgba(46, 143, 86, 0.16);
+}
+
+.stageText {
+  position: absolute;
+  left: 50%;
+  width: 9rem;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.stage[data-variant="top"] .stageText {
+  bottom: calc(50% + 0.9rem);
+}
+
+.stage[data-variant="bottom"] .stageText {
+  top: calc(50% + 0.9rem);
+}
+
+.stageTitle {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-offwhite);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.stageDuration {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-green-bright);
+  font-size: 0.68rem;
+  margin-top: 0.3rem;
+  line-height: 1.4;
+}
+
+.stageNote {
+  font-weight: 400;
+  color: var(--color-offwhite-dim);
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------------- */
+/* Restaurant image — secondary, compact strip                         */
+/* ---------------------------------------------------------------- */
+
+.imageFrame {
+  max-width: 1280px;
+  margin: clamp(1.25rem, 2.5vw, 1.75rem) auto 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.image {
+  display: block;
+  height: clamp(120px, 13vw, 160px);
+  width: auto;
+  max-width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--border-color);
+  object-fit: cover;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------------------------------------------------------------- */
+/* Tablet: 4 columns, wraps to 2 rows automatically                    */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .track {
+    grid-template-columns: repeat(4, 1fr);
+    height: auto;
+    row-gap: 3.5rem;
+    padding: 4.25rem 0;
+  }
+
+  .stage {
+    height: 4rem;
+  }
+
+  .stageText {
+    width: 7.5rem;
+  }
+
+  .imageFrame {
+    justify-content: center;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Mobile: plain vertical timeline                                     */
+/* ---------------------------------------------------------------- */
+
+.trackVertical {
+  position: relative;
+  max-width: 28rem;
+  margin: 2.5rem auto 0;
+  padding-left: 2.5rem;
+}
+
+.lineVertical {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 0.55rem;
+  width: 1px;
+  background: var(--color-green-bright);
+}
+
+.stageVertical {
+  position: relative;
+  padding-bottom: 1.6rem;
+}
+
+.stageVertical:last-child {
+  padding-bottom: 0;
+}
+
+.dotVertical {
+  position: absolute;
+  top: 0.2rem;
+  left: -2.5rem;
+  transform: none;
+  background: var(--color-green-bright);
+  border-color: var(--color-green-bright);
+  box-shadow: 0 0 0 4px rgba(46, 143, 86, 0.16);
+}
+
+.trackVertical .stageText {
+  position: static;
+  width: auto;
+  transform: none;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .imageFrame {
+    justify-content: center;
+  }
+
+  .image {
+    height: auto;
+    width: 100%;
+  }
+}

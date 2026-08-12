@@ -1,0 +1,44 @@
+.marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(244, 241, 234, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  padding: 0.4rem 0.85rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: var(--color-offwhite-dim);
+  opacity: 0.75;
+  cursor: pointer;
+  transition: opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.marker:hover,
+.marker:focus-visible {
+  opacity: 1;
+  color: var(--color-offwhite);
+  border-color: rgba(46, 143, 86, 0.4);
+}
+
+.marker:focus-visible {
+  outline: 2px solid var(--color-green-bright);
+  outline-offset: 2px;
+}
+
+.markerActive {
+  opacity: 1;
+  color: var(--color-green-bright);
+  border-color: var(--color-green-bright);
+  background: rgba(46, 143, 86, 0.1);
+  box-shadow: 0 0 0 3px rgba(46, 143, 86, 0.12);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}

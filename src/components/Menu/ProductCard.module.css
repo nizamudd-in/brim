@@ -12,20 +12,30 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
   opacity: 0;
-  transform: translateY(32px);
+  transform: translateY(32px) scale(1);
   filter: blur(10px);
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.4s ease;
 }
 
+/* Premium lift — float up a touch and grow almost imperceptibly, with a
+   slightly slower "enter" than the base (leave) transition above gives,
+   so the rise feels unhurried while the settle-back stays brisk. */
 .card:hover {
-  transform: translateY(-5px);
+  /* !important on transform only: guards against any future GSAP reveal
+     tween on this element leaving a persistent inline `transform` (as
+     happens on the featured card, see FeaturedProduct.module.css) —
+     inline styles otherwise beat this rule regardless of specificity. */
+  transform: translateY(-8px) scale(1.018) !important;
   border-color: rgba(255, 107, 0, 0.32);
   box-shadow:
     0 32px 64px rgba(0, 0, 0, 0.6),
     0 0 0 1px rgba(255, 107, 0, 0.16),
     0 0 44px rgba(255, 107, 0, 0.14);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .cardHidden {
@@ -75,7 +85,7 @@
   position: absolute;
   inset: 0.85rem;
   overflow: hidden;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Soft spotlight glow + diagonal stripe backdrop behind the cutout —
@@ -99,8 +109,12 @@
       #f2f2f2 13px,
       #f2f2f2 26px
     );
+  background-position: 0 0, 0 0;
   opacity: 0;
-  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: contrast(1) brightness(1);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    background-position 6s linear;
 }
 
 /* Scoped to real hover-capable pointers only: touch browsers keep a
@@ -110,6 +124,12 @@
 @media (hover: hover) and (pointer: fine) {
   .card:hover .imageInner::before {
     opacity: 1;
+    /* Slightly livelier while hovered: a touch more contrast/brightness,
+       plus an extremely slow one-direction creep of the stripe layer
+       (second background-position pair) — barely perceptible, never a
+       obvious "marching ants" loop. */
+    filter: contrast(1.08) brightness(1.03);
+    background-position: 0 0, 48px 0;
   }
 }
 
@@ -127,7 +147,8 @@
 }
 
 .card:hover .imageInner {
-  transform: scale(1.03) translateY(-2%);
+  transform: scale(1.06) translateY(-2%);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .image {
@@ -176,12 +197,14 @@
   width: 1.9rem;
   height: 1.9rem;
   opacity: 0.85;
-  transition: opacity 0.3s ease;
+  transform: scale(1);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card:hover .favButton,
 .card:focus-within .favButton {
   opacity: 1;
+  transform: scale(1.05);
 }
 
 /* Floating circular add button — pokes out of the image's bottom-right
@@ -206,8 +229,14 @@
 }
 
 .card:hover .addButton {
-  transform: scale(1.06);
+  transform: scale(1.1);
   box-shadow: 0 14px 32px rgba(255, 107, 0, 0.55), 0 0 0 4px var(--menu-bg-soft, #111111);
+}
+
+/* Extra response when the pointer is on the button itself, not just the
+   card — a small additional scale on top of the card-hover state. */
+.card:hover .addButton:hover {
+  transform: scale(1.16);
 }
 
 .addIcon {

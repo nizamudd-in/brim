@@ -5,8 +5,16 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import MagneticButton from "@/components/common/MagneticButton";
-import { JOURNEY_STOPS } from "@/data/journey";
+import { BRIM_LOCATIONS, LOCATION_IMAGE_FALLBACK } from "@/data/locations";
 import styles from "./WorldJourney.module.css";
+
+const JOURNEY_STOPS = BRIM_LOCATIONS;
+
+function handleImageError(e: React.SyntheticEvent<HTMLImageElement>) {
+  const img = e.currentTarget;
+  if (img.src.endsWith(LOCATION_IMAGE_FALLBACK)) return;
+  img.src = LOCATION_IMAGE_FALLBACK;
+}
 
 const N = JOURNEY_STOPS.length;
 const SEGMENT = 600;
@@ -261,7 +269,7 @@ export default function WorldJourney() {
         {JOURNEY_STOPS.map((stop, i) => (
           <div key={stop.id} ref={(el) => setPanelRef(el, i)} className={styles.simplePanel}>
             <div className={styles.photo} data-reveal>
-              <img src={stop.image} alt="" className={styles.photoImg} loading="lazy" />
+              <img src={stop.image} alt="" className={styles.photoImg} loading="lazy" onError={handleImageError} />
             </div>
             <div className={styles.cardWrap} data-reveal>
               <CityCard stop={stop} />
@@ -328,12 +336,7 @@ export default function WorldJourney() {
             style={{ left: `${i * 100}vw` }}
           >
             <div className={styles.photo} data-reveal>
-              <img src={stop.image} alt="" className={styles.photoImg} loading="lazy" />
-            </div>
-
-            <div className={styles.review} data-reveal>
-              <span className={styles.stars}>{"★".repeat(stop.review.rating)}</span>
-              <p className={styles.reviewText}>&ldquo;{stop.review.text}&rdquo;</p>
+              <img src={stop.image} alt="" className={styles.photoImg} loading="lazy" onError={handleImageError} />
             </div>
 
             <div className={styles.cardWrap} data-reveal>
@@ -347,29 +350,23 @@ export default function WorldJourney() {
 }
 
 function CityCard({ stop }: { stop: (typeof JOURNEY_STOPS)[number] }) {
-  const directionsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.address)}`;
-
   return (
     <div className={styles.card}>
       <span className={`${styles.country} trust-tag type-meta`}>{stop.country}</span>
       <h2 className={styles.city}>{stop.city}</h2>
-      <p className={styles.storeName}>{stop.storeName}</p>
-      <p className={styles.address}>{stop.address}</p>
-
-      <div className={styles.hours}>
-        <div>
-          <span className={styles.hoursLabel}>Mon – Fri</span>
-          <span className={styles.hoursValue}>{stop.hours.weekday}</span>
-        </div>
-        <div>
-          <span className={styles.hoursLabel}>Sat – Sun</span>
-          <span className={styles.hoursValue}>{stop.hours.weekend}</span>
-        </div>
-      </div>
+      <p className={styles.storeName}>{stop.name}</p>
+      <p className={styles.address}>{stop.location}</p>
 
       <div className={styles.actions}>
-        <MagneticButton as="a" href={directionsHref} className={styles.primaryAction} strength={0.5}>
-          Directions
+        <MagneticButton
+          as="a"
+          href={stop.googleMapsLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.primaryAction}
+          strength={0.5}
+        >
+          View on Google Maps
         </MagneticButton>
         <MagneticButton as="a" href="tel:+442079460891" className={styles.secondaryAction} strength={0.5}>
           Call

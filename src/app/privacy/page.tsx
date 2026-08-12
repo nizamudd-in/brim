@@ -33,13 +33,13 @@ export default function Page() {
       <p>
         You can ask us to access, correct, or delete the personal data we hold about you at any
         time by contacting us at{" "}
-        <a href="mailto:hello@brimburgers.co.uk">hello@brimburgers.co.uk</a>.
+        <a href="mailto:info@brimburgers.com">info@brimburgers.com</a>.
       </p>
 
       <h2>Contact</h2>
       <p>
         If you have questions about this policy, reach out to{" "}
-        <a href="mailto:hello@brimburgers.co.uk">hello@brimburgers.co.uk</a>.
+        <a href="mailto:info@brimburgers.com">info@brimburgers.com</a>.
       </p>
     </LegalPage>
   );

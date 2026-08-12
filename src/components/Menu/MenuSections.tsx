@@ -131,7 +131,7 @@ export default function MenuSections({ activeFilters, searchQuery, onActiveCateg
       gsap.utils.toArray<HTMLElement>("[data-reveal-image]", container).forEach((img) => {
         gsap.fromTo(
           img,
-          { opacity: 0, scale: 1.1, filter: "blur(18px)" },
+          { opacity: 0, scale: 1.04, filter: "blur(18px)" },
           {
             opacity: 1,
             scale: 1,

@@ -1,0 +1,56 @@
+.section {
+  background: var(--color-ink-soft);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.card {
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: clamp(1.75rem, 3vw, 2.25rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--color-ink);
+  opacity: 0;
+  transform: translateY(24px) scale(0.98);
+  transition: border-color 0.3s ease;
+}
+
+.card:hover {
+  border-color: var(--color-green-bright);
+}
+
+.cardLabel {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-green-bright);
+  font-size: 0.7rem;
+}
+
+.cardValue {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
