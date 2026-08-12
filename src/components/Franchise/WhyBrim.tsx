@@ -34,6 +34,35 @@ export default function WhyBrim() {
     };
   }, []);
 
+  // Intro heading entrance — mode-independent (same in both layouts), so
+  // it's kept in its own effect rather than the mode-dependent one below.
+  // Without this, ".intro"'s eyebrow/title never get animated in: they
+  // carry shared.reveal, which bakes in `opacity: 0` as static CSS, so with
+  // nothing to ever tween them to visible they'd stay permanently invisible
+  // — reserving their layout space but rendering as a blank gap between the
+  // navbar and the image panel below.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const ctx = gsap.context(() => {
+      if (prefersReduced) {
+        gsap.set(`.${shared.reveal}`, { opacity: 1, y: 0 });
+        return;
+      }
+      gsap.utils.toArray<HTMLElement>(`.${shared.reveal}`, container).forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 28, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.75, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%" } }
+        );
+      });
+    }, container);
+
+    return () => ctx.revert();
+  }, []);
+
   useEffect(() => {
     const container = containerRef.current;
     const track = trackRef.current;

@@ -73,7 +73,79 @@ export default function GSAPProvider({ children }: { children: React.ReactNode }
       markers: false,
     });
 
-    // 4. Refresh ScrollTrigger on layout-affecting events, debounced into a
+    // 4. Kill every pinned ScrollTrigger the instant a client-side
+    // navigation is *about* to happen — before React's own unmount even
+    // starts, not in response to it.
+    //
+    // Root cause this works around: a pinned ScrollTrigger (pin: true, used
+    // by WorldJourney, StackCards, SplitSlider, PlaneReveal and WhyBrim)
+    // wraps its trigger element in a GSAP-inserted `.pin-spacer` div that
+    // React's fiber tree has no knowledge of — React still believes the
+    // element's parent is whatever it originally rendered (e.g. `<body>`),
+    // even though the live DOM parent is now the spacer. On an App Router
+    // route change, React detaches the *root* DOM node of the outgoing
+    // page's subtree from that remembered parent as one of the first steps
+    // of the unmount commit — before that subtree's own effect cleanups
+    // (including a pinned section's `ctx.revert()`, which un-wraps the
+    // spacer) have necessarily run. If the spacer is still wrapping the
+    // section at that moment, React's `removeChild` call throws "the node
+    // to be removed is not a child of this node", crashing the whole app
+    // with a full white-screen "Application error". Confirmed by
+    // instrumenting a `removeChild` spy: the failing call always targeted a
+    // section still wrapped in a live `.pin-spacer`, 100% reproducible
+    // navigating away from any page with a pinned section (e.g.
+    // /locations), and *not* fixed by anything inside the pinned
+    // component's own cleanup — the ordering problem is structural, not a
+    // missing revert() call.
+    //
+    // The only reliable fix is to make sure every pin-spacer is torn down
+    // *before* React starts that unmount commit at all. The earliest safe,
+    // generic hook for "a route change is about to happen" is the click on
+    // the `<a>` that triggers it: this listener is registered on
+    // `document` with `capture: true`, so — because capture-phase listeners
+    // run top-down before any bubble-phase listener on a descendant node —
+    // it fires before Next.js's own `<Link>` click handler (a normal
+    // bubble-phase React event) ever gets a chance to start the transition.
+    const handlePotentialNavigation = (e: MouseEvent) => {
+      // Only plain left-clicks with no modifier keys trigger a same-tab,
+      // same-document client-side transition; anything else (new-tab
+      // shortcuts, right-click, an already-handled event) won't cause the
+      // unmount this guards against.
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      const anchor = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+
+      const href = anchor.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+
+      let url: URL;
+      try {
+        url = new URL(href, window.location.href);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname) return;
+
+      ScrollTrigger.getAll().forEach((st) => {
+        if (st.vars.pin) st.kill();
+      });
+    };
+
+    document.addEventListener("click", handlePotentialNavigation, true);
+
+    // Same idea for browser back/forward — popstate fires before Next.js's
+    // router finishes applying the new route.
+    const handlePopState = () => {
+      ScrollTrigger.getAll().forEach((st) => {
+        if (st.vars.pin) st.kill();
+      });
+    };
+    window.addEventListener("popstate", handlePopState, true);
+
+    // 5. Refresh ScrollTrigger on layout-affecting events, debounced into a
     // single call, and always preceded by ScrollTrigger.sort().
     //
     // Root cause of the "blank gap between sections" bug: ScrollTrigger's
@@ -126,6 +198,8 @@ export default function GSAPProvider({ children }: { children: React.ReactNode }
     // Cleanup on unmount
     return () => {
       clearTimeout(refreshTimeoutRef.current);
+      document.removeEventListener("click", handlePotentialNavigation, true);
+      window.removeEventListener("popstate", handlePopState, true);
       window.removeEventListener("load", requestRefresh);
       window.removeEventListener("resize", requestRefresh);
 

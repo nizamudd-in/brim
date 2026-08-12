@@ -85,8 +85,8 @@ export const WHY_BRIM_PANELS: WhyBrimPanel[] = [
     tag: "Product",
     title: "Premium Brand",
     copy: "A flame-charred, double-stacked smash burger built on an editorial, premium identity — not a generic takeaway.",
-    image: "/images/menu/brim-burger.png",
-    imageAlt: "The Brim Burger — double American cheese, lettuce, tomatoes, gherkins, BRIM Burger Sauce & Signature Sauce in a seeded brioche bun",
+    image: "/images/franchise/product-01.jpg",
+    imageAlt: "The BRIM wordmark surrounded by fries, tots and dips being served from branded packaging",
   },
   {
     number: "02",
@@ -101,16 +101,16 @@ export const WHY_BRIM_PANELS: WhyBrimPanel[] = [
     tag: "Business Model",
     title: "Proven Operations",
     copy: "A tested playbook covering kitchen flow, service standards and the day-to-day running of a BRIM store.",
-    image: "/images/franchise/brim-packaging.jpg",
-    imageAlt: "Branded BRIM takeaway packaging",
+    image: "/images/franchise/product-02.jpg",
+    imageAlt: "“We smash it right.” — a BRIM team member smashing a patty on the flat-top griddle",
   },
   {
     number: "04",
     tag: "Support",
     title: "Training & Support",
     copy: "Hands-on training for you and your team, from opening week through ongoing operation.",
-    image: "/images/franchise/brim-smash-griddle.jpg",
-    imageAlt: "A BRIM patty being smashed and seared on the flat-top griddle",
+    image: "/images/franchise/product-03.jpg",
+    imageAlt: "A BRIM team member leading a workplace safety and training session with staff",
   },
 ];
 

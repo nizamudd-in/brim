@@ -310,141 +310,162 @@
 }
 
 /* ---------------------------------------------------------------- */
-/* 02 — How it started (editorial timeline)                           */
+/* 02 — The Beginning: UK -> Pakistan origin sequence, connected by     */
+/* the reused Territory globe. Deliberately not a 3-card grid — each    */
+/* stage gets a large frame in its photo's own real aspect ratio        */
+/* (landscape UK, portrait Pakistan), staggered left/right for an       */
+/* asymmetric documentary feel, with the globe as the connecting beat   */
+/* between them rather than a third decorative tile.                    */
 /* ---------------------------------------------------------------- */
 
-.timelineTrack {
-  position: relative;
-  margin-top: clamp(3rem, 6vw, 4.5rem);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  column-gap: clamp(1.5rem, 3vw, 3rem);
-  height: 32rem;
-}
-
-.timelineLineBase {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--border-color);
-  transform: translateY(-50%);
-}
-
-.timelineLine {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--color-green-bright);
-  transform-origin: left center;
-  transform: translateY(-50%) scaleX(0);
-  z-index: 1;
-}
-
-.timelineItem {
-  position: relative;
-  opacity: 0;
-}
-
-.timelineDot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--color-ink);
-  border: 2px solid var(--border-color);
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.timelineItemActive .timelineDot {
-  background: var(--color-green-bright);
-  border-color: var(--color-green-bright);
-  box-shadow: 0 0 0 5px rgba(46, 143, 86, 0.16);
-  transform: translate(-50%, -50%) scale(1.15);
-}
-
-.timelineContent {
-  position: absolute;
-  left: 50%;
-  width: 92%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-
-.timelineItem[data-variant="bottom"] .timelineContent {
-  top: calc(50% + 1.75rem);
-}
-
-.timelineItem[data-variant="top"] .timelineContent {
-  bottom: calc(50% + 1.75rem);
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.timelineYear {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--color-offwhite-dim);
-  opacity: 0.4;
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  line-height: 1;
-  transition: opacity 0.4s ease, color 0.4s ease;
-}
-
-.timelineItemActive .timelineYear {
-  opacity: 1;
-  color: var(--color-offwhite);
-}
-
-.timelineLabel {
-  display: block;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--color-green-bright);
-  font-size: 0.66rem;
-  margin-top: 0.5rem;
-}
-
-.timelineImageFrame {
-  margin-top: 0.85rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 1rem;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
-  background: var(--color-ink-soft);
-  height: 9.5rem;
-}
-
-.timelineImage {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  display: block;
-}
-
-.timelineCopy {
-  margin-top: 0.85rem;
+.beginningLead {
+  margin-top: 1.5rem;
+  max-width: 38rem;
   font-family: var(--font-sans);
   font-weight: 300;
   color: var(--color-offwhite-dim);
-  opacity: 0.65;
-  font-size: 0.82rem;
-  line-height: 1.55;
+  opacity: 0.75;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.originJourney {
+  position: relative;
+  margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 4.5rem);
+}
+
+.originStage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.originStageUk {
+  align-items: flex-start;
+  max-width: 42rem;
+}
+
+.originStagePakistan {
+  align-items: flex-end;
+  align-self: flex-end;
+  max-width: 42rem;
+  text-align: right;
+}
+
+.originImageFrame {
+  position: relative;
+  width: 100%;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  clip-path: inset(0% 0% 100% 0%);
+}
+
+.originImageFrameUk {
+  max-width: 40rem;
+}
+
+.originImageFramePakistan {
+  max-width: 26rem;
+  margin-left: auto;
+}
+
+.originImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  /* Bleed room for the scroll-linked parallax drift below — without
+     this the image has no extra height to pan within its frame before
+     exposing an edge. */
+  transform: scale(1.1);
+}
+
+.originImageUk {
+  object-position: center 30%;
+}
+
+.originImagePakistan {
+  object-position: center 22%;
+}
+
+.originLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  opacity: 0;
+}
+
+.originStagePakistan .originLabel {
+  align-items: flex-end;
+}
+
+.originLabelEyebrow {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-green-bright);
+  font-size: 0.7rem;
+}
+
+.originLabelPlace {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  letter-spacing: 0.01em;
+}
+
+.originGlobeStage {
+  position: relative;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 22rem;
+  margin: -1.5rem auto;
+  opacity: 0;
+}
+
+.originGlobeCaption {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-offwhite-dim);
+  opacity: 0.55;
+  font-size: 0.68rem;
+}
+
+.originContinues {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: clamp(1rem, 3vw, 2rem);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-offwhite-dim);
+  opacity: 0.55;
+  font-size: 0.75rem;
+}
+
+.originContinuesLine {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--border-color);
 }
 
 /* ---------------------------------------------------------------- */
@@ -896,10 +917,6 @@
   .missionGrid {
     grid-template-columns: repeat(2, 1fr);
   }
-
-  .timelineImageFrame {
-    height: 7.5rem;
-  }
 }
 
 @media (max-width: 640px) {
@@ -935,54 +952,30 @@
     max-height: none;
   }
 
-  /* Timeline: the horizontal 3-column line-and-dot layout doesn't
-     translate to a narrow viewport — becomes the plain vertical stack
-     the brief asks for (2021 -> 2023 -> Today), reusing the same
-     dot/line visual language as the vertical timelines elsewhere on the
-     site (e.g. Store Development Timeline). */
-  .timelineTrack {
-    height: auto;
-    display: block;
-    padding-left: 2.25rem;
-  }
-
-  .timelineLineBase,
-  .timelineLine {
-    top: 0.4rem;
-    bottom: 0.4rem;
-    left: 0.55rem;
-    right: auto;
-    width: 1px;
-    height: auto;
-    transform: none;
-    transform-origin: top center;
-  }
-
-  .timelineLine {
-    transform: scaleY(0);
-  }
-
-  .timelineItem {
-    margin-bottom: 2.75rem;
-  }
-
-  .timelineItem:last-child {
-    margin-bottom: 0;
-  }
-
-  .timelineDot {
-    top: 0.3rem;
-    left: -1.7rem;
-  }
-
-  .timelineContent,
-  .timelineItem[data-variant="top"] .timelineContent,
-  .timelineItem[data-variant="bottom"] .timelineContent {
-    position: static;
-    width: auto;
-    transform: none;
+  /* The Beginning: the asymmetric left/right staggered layout collapses
+     to a plain full-width vertical stack — UK -> Globe -> Pakistan, the
+     same order already used in the DOM, so nothing needs reordering. */
+  .originStageUk,
+  .originStagePakistan {
+    max-width: none;
+    align-self: stretch;
+    align-items: flex-start;
     text-align: left;
-    display: block;
+  }
+
+  .originStagePakistan .originLabel {
+    align-items: flex-start;
+  }
+
+  .originImageFrameUk,
+  .originImageFramePakistan {
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .originGlobeStage {
+    margin: 0.5rem auto;
+    max-width: 16rem;
   }
 
   .diffRow,
