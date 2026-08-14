@@ -658,6 +658,18 @@
   margin-top: 0.35rem;
 }
 
+.diffCopy {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  text-transform: none;
+  color: var(--color-offwhite-dim);
+  opacity: 0.7;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin-top: 0.6rem;
+}
+
 .diffImageFrame {
   display: flex;
   align-items: center;

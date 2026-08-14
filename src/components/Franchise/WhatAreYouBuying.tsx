@@ -18,7 +18,7 @@ const RESTAURANT_RATIO = "3508 / 2481";
 // data with a genuine alpha channel — Picsart's remover already cut the
 // background out, it was just saved with a misleading .jpg extension. It's
 // copied here as .png so it serves with the correct content type.
-const PRODUCT_IMAGE = "/images/franchise/brim-packaging-cutout.png";
+const PRODUCT_IMAGE = "/images/franchise/brimlogoshow.png";
 const PRODUCT_RATIO = "1024 / 724";
 
 const LEFT_PILLARS = BUSINESS_PILLARS.filter((p) => p.side === "left");

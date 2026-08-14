@@ -68,7 +68,14 @@ const MISSION_PRINCIPLES = [
   },
 ];
 
-const DIFFERENTIATORS = [
+const DIFFERENTIATORS: {
+  number: string;
+  label: string;
+  value: string;
+  copy?: string;
+  image: string;
+  alt: string;
+}[] = [
   {
     number: "01",
     label: "Product",
@@ -85,10 +92,11 @@ const DIFFERENTIATORS = [
   },
   {
     number: "03",
-    label: "Halal",
-    value: "Halal Burger Experience",
-    image: "/images/halal-badge.png",
-    alt: "BRIM Burgers — premium halal certification seal",
+    label: "Quality",
+    value: "Premium Beef",
+    copy: "From grass fed British cows for exceptional quality.",
+    image: "/images/premium-beef-badge.png",
+    alt: "BRIM Burgers — premium beef, grass fed British cows",
   },
   {
     number: "04",
@@ -478,7 +486,10 @@ export default function StoryPage() {
               <div className={styles.diffText}>
                 <span className={styles.diffNumber}>{d.number}</span>
                 <span className={styles.diffLabel}>{d.label}</span>
-                <span className={styles.diffValue}>{d.value}</span>
+                <span className={styles.diffValue}>
+                  {d.value}
+                  {d.copy && <span className={styles.diffCopy}>{d.copy}</span>}
+                </span>
               </div>
               <div className={styles.diffImageFrame}>
                 <img src={d.image} alt={d.alt} className={styles.diffImage} />
@@ -491,7 +502,7 @@ export default function StoryPage() {
       {/* Founder video placeholder */}
       <section className={styles.section}>
         <span className={`${styles.eyebrow} trust-tag type-meta ${styles.reveal}`}>From the Founder</span>
-        <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Hear it straight from BRIM.</h2>
+        <h2 className={`${styles.sectionTitle} ${styles.reveal}`}>Hear it straight from Founder.</h2>
         <div className={`${styles.videoPlaceholder} ${styles.reveal}`}>
           <span className={styles.videoPlayButton} aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -516,25 +527,31 @@ export default function StoryPage() {
         </div>
       </section>
 
-      {/* Halal certification */}
+      {/* Beef quality */}
       <section className={styles.section}>
         <div className={styles.halalGrid}>
           <div className={`${styles.halalBadge} ${styles.reveal}`}>
             <img
-              src="/images/halal-badge.png"
+              src="/images/premium-beef-badge.png"
               alt="BRIM Burgers — premium halal certification seal"
               className={styles.halalBadgeImg}
             />
           </div>
           <div className={`${styles.halalCopy} ${styles.reveal}`}>
-            <span className={`${styles.eyebrow} trust-tag type-meta`}>Certified &amp; Traceable</span>
-            <h2 className={styles.sectionTitle}>100% halal. Proven, not promised.</h2>
+            <span className={`${styles.eyebrow} trust-tag type-meta`}>Grass Fed &amp; Traceable</span>
+            <h2 className={styles.sectionTitle}>
+              Premium beef
+              <br />
+              from grass fed British cows
+              <br />
+              for exceptional quality.
+            </h2>
             <p className={styles.halalLead}>
-              Every BRIM burger is hand-slaughtered and fully certified, with cold-chain traceability from farm
+              Every BRIM burger is made with grass-fed British beef, with cold-chain traceability from farm
               to flat-top — the same standard at every location.
             </p>
             <a href="/halal" className={styles.halalLink} data-cursor-hover>
-              See our full halal standards &rarr;
+              See our full quality standards &rarr;
             </a>
           </div>
         </div>

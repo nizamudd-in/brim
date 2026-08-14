@@ -133,6 +133,31 @@
   will-change: transform;
 }
 
+/* Last stop's placeholder — same box as a photo (.cityImage), just filled
+   with a minimal black-and-white "more stores" treatment instead of an
+   image. Reuses .cityImage for sizing and so it picks up the same
+   scale-in reveal the real photos get. */
+.cityComingSoon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: var(--color-ink);
+  padding: 1rem;
+  text-align: center;
+}
+
+.cityComingSoonLine {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-size: clamp(0.85rem, 1.15vw, 1.05rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+
 .cityLabel {
   margin-top: 0.6rem;
   display: flex;

@@ -172,7 +172,7 @@ export const BRIM_LOCATIONS: BrimLocation[] = [
     city: "Hemel Hempstead",
     location: "Lawn Lane, Hemel Hempstead, UK",
     googleMapsLink: "https://www.google.com/maps/search/?q=BRIM+Burgers+Hemel+Hempstead+UK",
-    image: "https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/f5722039-a124-596d-9349-edc38661b4cb/8e7c058c-0cd3-5408-9436-97a6c46ee711.jpg",
+    image: "/store/Hemel%20Hempstead.jpeg",
     country: "UK",
   },
   {
@@ -181,7 +181,7 @@ export const BRIM_LOCATIONS: BrimLocation[] = [
     city: "Luton",
     location: "Kimpton Rd, Luton, UK",
     googleMapsLink: "https://www.google.com/maps/search/?q=BRIM+Burgers+Luton+UK",
-    image: "https://st.perplexity.ai/estatic/0b226c450798410ac541646c86ec31afd840e5beab817a5d84fa821e7db61981ec84c3b4a3f072a7a2e1899c9fb06c6e8968e825a5445ac4fa517a5f1c3e14400666545f9f1ee234c657356a6284f00b98f568fb4e9f6b6561ed28d4bdbced006ed06d2aedcee43ec731a154a199f5a1",
+    image: "/store/Luton.jpeg",
     country: "UK",
   },
   {
@@ -190,7 +190,7 @@ export const BRIM_LOCATIONS: BrimLocation[] = [
     city: "London",
     location: "Westfield Stratford, London, UK",
     googleMapsLink: "https://www.google.com/maps/search/?q=BRIM+Burgers+Westfield+Stratford+London",
-    image: "https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/1cf0c896-b748-5018-808e-7ec01318121d/412b7d2e-9c81-57c1-9948-b2ca7a3ab97e.jpg",
+    image: "/store/London.jpeg",
     country: "UK",
   },
   {
@@ -199,7 +199,7 @@ export const BRIM_LOCATIONS: BrimLocation[] = [
     city: "Barnet",
     location: "High Street, Barnet, UK",
     googleMapsLink: "https://www.google.com/maps/search/?q=BRIM+Burgers+Barnet+London",
-    image: "https://st.perplexity.ai/estatic/0b226c450798410ac541646c86ec31afd840e5beab817a5d84fa821e7db61981ec84c3b4a3f072a7a2e1899c9fb06c6e316326dbf7a4bf32f5612599b2dc03c6626a9749e1c3f92424cf1cdcc237ec48a73015b582f46763ded5126340d4cd9d806f5bbe296cd2f95fa6041f2cf68d63",
+    image: "/store/Brim%20Burgers%20Edgware%20Road.jpeg",
     country: "UK",
   },
   {
@@ -208,7 +208,7 @@ export const BRIM_LOCATIONS: BrimLocation[] = [
     city: "London",
     location: "Dalston, London, UK",
     googleMapsLink: "https://www.google.com/maps/search/?q=BRIM+Burgers+Dalston+London",
-    image: "https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/5b615abe-8853-5686-8dd5-2bd0fab8c277/ffaafaba-6d52-5f37-9027-baac5d8ac16a.jpg",
+    image: "/store/Dalston.jpeg",
     country: "UK",
   },
 ];

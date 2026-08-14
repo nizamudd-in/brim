@@ -5,19 +5,30 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import MagneticButton from "@/components/common/MagneticButton";
-import { BRIM_LOCATIONS, LOCATION_IMAGE_FALLBACK } from "@/data/locations";
+import { BRIM_LOCATIONS, LOCATION_IMAGE_FALLBACK, type BrimLocation } from "@/data/locations";
 import styles from "./WorldJourney.module.css";
 
-// Restaurant Locator always shows UK locations first, then Pakistan, then
-// any other country added later — driven entirely by each location's own
-// `country` field (not hardcoded restaurant names), so this stays correct
-// automatically as the location list changes. Array.prototype.sort is
-// stable, so the original relative order within each country (as authored
-// in BRIM_LOCATIONS) is preserved.
-const COUNTRY_ORDER: Record<string, number> = { UK: 0, Pakistan: 1 };
-const JOURNEY_STOPS = [...BRIM_LOCATIONS].sort(
-  (a, b) => (COUNTRY_ORDER[a.country] ?? 99) - (COUNTRY_ORDER[b.country] ?? 99)
-);
+// Restaurant Locator shows UK stores only (Pakistan/global locations live
+// on the Franchise page instead), followed by one closing, non-store card
+// teasing worldwide expansion — not a real BrimLocation, so it's appended
+// here rather than added to the shared BRIM_LOCATIONS source, which other
+// pages (e.g. Franchise) also read from. `country` is widened to `string`
+// (rather than reusing BrimLocation's country) so this closing card can
+// carry its own eyebrow label instead of a real country name.
+type JourneyStop = Omit<BrimLocation, "country"> & { country: string; isWorldwide?: boolean };
+
+const WORLDWIDE_STOP: JourneyStop = {
+  id: "worldwide-expansion",
+  name: "More Stores Worldwide",
+  city: "Global",
+  location: "More BRIM stores coming soon across the world.",
+  googleMapsLink: "",
+  image: "/images/franchise/globeimg.png",
+  country: "Worldwide",
+  isWorldwide: true,
+};
+
+const JOURNEY_STOPS: JourneyStop[] = [...BRIM_LOCATIONS.filter((loc) => loc.country === "UK"), WORLDWIDE_STOP];
 
 function handleImageError(e: React.SyntheticEvent<HTMLImageElement>) {
   const img = e.currentTarget;
@@ -358,7 +369,7 @@ export default function WorldJourney() {
   );
 }
 
-function CityCard({ stop }: { stop: (typeof JOURNEY_STOPS)[number] }) {
+function CityCard({ stop }: { stop: JourneyStop }) {
   return (
     <div className={styles.card}>
       <span className={`${styles.country} trust-tag type-meta`}>{stop.country}</span>
@@ -367,19 +378,27 @@ function CityCard({ stop }: { stop: (typeof JOURNEY_STOPS)[number] }) {
       <p className={styles.address}>{stop.location}</p>
 
       <div className={styles.actions}>
-        <MagneticButton
-          as="a"
-          href={stop.googleMapsLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.primaryAction}
-          strength={0.5}
-        >
-          View on Google Maps
-        </MagneticButton>
-        <MagneticButton as="a" href="tel:+442079460891" className={styles.secondaryAction} strength={0.5}>
-          Call
-        </MagneticButton>
+        {stop.isWorldwide ? (
+          <MagneticButton as="a" href="/franchise" className={styles.primaryAction} strength={0.5}>
+            Explore Franchising
+          </MagneticButton>
+        ) : (
+          <>
+            <MagneticButton
+              as="a"
+              href={stop.googleMapsLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.primaryAction}
+              strength={0.5}
+            >
+              View on Google Maps
+            </MagneticButton>
+            <MagneticButton as="a" href="tel:+442079460891" className={styles.secondaryAction} strength={0.5}>
+              Call
+            </MagneticButton>
+          </>
+        )}
       </div>
     </div>
   );

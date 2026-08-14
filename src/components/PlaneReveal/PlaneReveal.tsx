@@ -15,6 +15,9 @@ interface CityStop {
   fraction: number; // 0..1 position along the flight path where this city reveals
   tilt: number; // deg, postcard rotation for an editorial, hand-placed feel
   scale: number; // relative postcard size — creates depth across the map
+  // Last stop only: swaps the photo for a black "more stores" placeholder
+  // inside the same white polaroid frame — no image is shown or needed.
+  comingSoon?: boolean;
 }
 
 const VIEWBOX_W = 1600;
@@ -65,10 +68,11 @@ const CITIES: CityStop[] = [
   },
   {
     id: 5,
-    city: "Dalston",
-    title: "Now Serving",
+    city: "More Stores",
+    title: "Coming Soon",
     desc: "",
-    image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=80&w=700",
+    image: "",
+    comingSoon: true,
     fraction: 0.94,
     tilt: -3,
     scale: 1.05,
@@ -224,7 +228,14 @@ export default function PlaneReveal() {
             style={{ transform: `rotate(${city.tilt}deg)` }}
           >
             <div className={styles.cityImageWrapper}>
-              <img src={city.image} alt="" className={styles.cityImage} loading="lazy" />
+              {city.comingSoon ? (
+                <div className={`${styles.cityImage} ${styles.cityComingSoon}`} aria-hidden="true">
+                  <span className={styles.cityComingSoonLine}>More Stores</span>
+                  <span className={styles.cityComingSoonLine}>Coming Soon</span>
+                </div>
+              ) : (
+                <img src={city.image} alt="" className={styles.cityImage} loading="lazy" />
+              )}
             </div>
             <div className={styles.cityLabel}>
               <span className={`${styles.cityName} type-editorial`}>{city.city}</span>
