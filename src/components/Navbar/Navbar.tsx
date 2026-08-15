@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./Navbar.module.css";
 import MagneticButton from "@/components/common/MagneticButton";
+import { useGSAPScroll } from "@/components/common/GSAPProvider";
 
 const LINKS = [
   { label: "Menu", href: "/menu" },
@@ -19,6 +20,8 @@ const LINKS = [
 export default function Navbar() {
   const navRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
+  const { lenisRef } = useGSAPScroll();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const nav = navRef.current;
@@ -34,6 +37,27 @@ export default function Navbar() {
 
     return () => ctx.revert();
   }, []);
+
+  // Mobile menu: close on route change, and lock page scroll (via Lenis,
+  // same mechanism the rest of the site uses) while open.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (menuOpen) {
+      lenis?.stop();
+      document.documentElement.classList.add("lenis-stopped");
+    } else {
+      lenis?.start();
+      document.documentElement.classList.remove("lenis-stopped");
+    }
+    return () => {
+      lenis?.start();
+      document.documentElement.classList.remove("lenis-stopped");
+    };
+  }, [menuOpen, lenisRef]);
 
   const handleLogoClick = (e: React.MouseEvent) => {
     if (pathname === "/") {
@@ -67,6 +91,51 @@ export default function Navbar() {
       <MagneticButton className={styles.cta} as="a" href="/franchise" ariaLabel="Become a BRIM franchisee">
         Become a Franchisee
       </MagneticButton>
+
+      <button
+        type="button"
+        className={`${styles.menuToggle} ${menuOpen ? styles.menuToggleOpen : ""}`}
+        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        aria-expanded={menuOpen}
+        aria-controls="mobile-nav-panel"
+        onClick={() => setMenuOpen((o) => !o)}
+      >
+        <span className={styles.menuToggleBar} />
+        <span className={styles.menuToggleBar} />
+        <span className={styles.menuToggleBar} />
+      </button>
+
+      <div
+        id="mobile-nav-panel"
+        className={`${styles.mobilePanel} ${menuOpen ? styles.mobilePanelOpen : ""}`}
+        aria-hidden={!menuOpen}
+      >
+        <ul className={styles.mobileLinks}>
+          {LINKS.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className={`${styles.mobileLink} ${pathname === link.href ? styles.mobileLinkActive : ""}`}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <a href="/franchise" className={styles.mobileCta} onClick={() => setMenuOpen(false)}>
+          Become a Franchisee
+        </a>
+      </div>
+
+      <button
+        type="button"
+        className={`${styles.mobileBackdrop} ${menuOpen ? styles.mobileBackdropOpen : ""}`}
+        aria-hidden="true"
+        tabIndex={-1}
+        onClick={() => setMenuOpen(false)}
+      />
     </nav>
   );
 }

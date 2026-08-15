@@ -110,6 +110,12 @@
   }
 }
 
+@media (max-width: 600px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Marquee */
 .marquee {
   margin-bottom: clamp(4rem, 8vw, 6rem);

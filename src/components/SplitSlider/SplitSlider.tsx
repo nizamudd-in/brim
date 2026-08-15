@@ -158,20 +158,28 @@ export default function SplitSlider() {
   const leftCardsRef = useRef<HTMLDivElement[]>([]);
   const rightCardsRef = useRef<HTMLDivElement[]>([]);
 
-  const [reducedMotion, setReducedMotion] = useState(false);
+  // Below the desktop-pin breakpoint (matches the .staticMode column-stack
+  // rule in the CSS) the two-up pinned swap doesn't have room to read — it
+  // falls back to a plain stacked list, same as the reduced-motion case.
+  const [staticMode, setStaticMode] = useState(false);
   const [mediaReady, setMediaReady] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileMq = window.matchMedia("(max-width: 768px)");
+    const evaluate = () => setStaticMode(reducedMq.matches || mobileMq.matches);
+    evaluate();
     setMediaReady(true);
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+    reducedMq.addEventListener("change", evaluate);
+    mobileMq.addEventListener("change", evaluate);
+    return () => {
+      reducedMq.removeEventListener("change", evaluate);
+      mobileMq.removeEventListener("change", evaluate);
+    };
   }, []);
 
   useEffect(() => {
-    if (!mediaReady || reducedMotion) return;
+    if (!mediaReady || staticMode) return;
 
     const container = containerRef.current;
     const leftCards = leftCardsRef.current;
@@ -183,13 +191,13 @@ export default function SplitSlider() {
     }, container);
 
     return () => ctx.revert();
-  }, [mediaReady, reducedMotion]);
+  }, [mediaReady, staticMode]);
 
   return (
     <section
       id="section-story"
       ref={containerRef}
-      className={`${styles.pinContainer} ${reducedMotion ? styles.staticMode : ""}`}
+      className={`${styles.pinContainer} ${staticMode ? styles.staticMode : ""}`}
       aria-label="Why BRIM is built different"
     >
       <div className={styles.splitWrapper}>

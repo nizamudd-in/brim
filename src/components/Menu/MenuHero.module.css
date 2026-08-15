@@ -30,6 +30,7 @@
 .bgOverlay {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background:
     linear-gradient(180deg,
       rgba(10, 10, 10, 0.4) 0%,

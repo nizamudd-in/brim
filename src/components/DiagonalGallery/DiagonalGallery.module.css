@@ -159,6 +159,16 @@
     left: 1.5rem;
     top: 26%;
   }
+  /* The global .type-display floor (3.6rem) is wider than the longest
+     word here ("Compromise.") can fit inside .copy's mobile max-width —
+     drop to the .type-heading floor instead, just for this headline.
+     :global() is required here: .type-display is applied in the JSX as a
+     plain, un-hashed global class, so a bare `.type-display` selector in
+     this CSS module would otherwise get scoped to a class that never
+     matches anything in the actual DOM. */
+  .headline :global(.type-display) {
+    font-size: clamp(2.25rem, 9vw, 5rem);
+  }
   .stamp {
     width: auto;
     height: min(55vw, 300px);
