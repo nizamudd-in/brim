@@ -135,13 +135,16 @@ export default function MenuHero() {
       <div className={styles.bgWrap}>
         <video
           className={styles.bgVideo}
-          src="/videos/hero-loop.mp4"
+          poster="/videos/hero-loop-poster.webp"
           autoPlay
           muted
           loop
           playsInline
-          preload="auto"
-        />
+          preload="metadata"
+        >
+          <source src="/videos/hero-loop.webm" type="video/webm" />
+          <source src="/videos/hero-loop.mp4" type="video/mp4" />
+        </video>
         <div className={styles.bgOverlay} />
       </div>
 

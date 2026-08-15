@@ -4,7 +4,10 @@ export interface Product {
   id: string;
   name: string;
   description: string;
-  price: number;
+  /** A single price, or — for items sized/portioned at multiple price
+   * points (e.g. small/medium/large) — an array of prices in ascending
+   * order. */
+  price: number | number[];
   calories: number;
   category: string;
   image: string;
@@ -32,4 +35,5 @@ const DISPLAY_TAG_LABELS: Record<string, string> = {
 export const displayTags = (tags: string[]): string[] =>
   tags.map((t) => DISPLAY_TAG_LABELS[t]).filter((t): t is string => Boolean(t));
 
-export const formatPrice = (price: number): string => `£${price.toFixed(2)}`;
+export const formatPrice = (price: number | number[]): string =>
+  Array.isArray(price) ? price.map((p) => `£${p.toFixed(2)}`).join(" / ") : `£${price.toFixed(2)}`;

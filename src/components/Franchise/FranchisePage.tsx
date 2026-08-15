@@ -60,7 +60,14 @@ export default function FranchisePage() {
       <StoreFormats />
       <InvestmentFlow />
       <FranchiseModel />
-      <ScrollPlayVideo src="/videos/836886219646533_1786454349.mp4" ariaLabel="The BRIM franchise support system" />
+      <ScrollPlayVideo
+        webmSrc="/videos/836886219646533_1786454349.webm"
+        mp4Src="/videos/836886219646533_1786454349.mp4"
+        webmSrcMobile="/videos/836886219646533_1786454349-720.webm"
+        mp4SrcMobile="/videos/836886219646533_1786454349-720.mp4"
+        poster="/videos/836886219646533_1786454349-poster.webp"
+        ariaLabel="The BRIM franchise support system"
+      />
       <StoreDevelopmentTimeline />
       <UKLocations />
       <GlobalExpansion />

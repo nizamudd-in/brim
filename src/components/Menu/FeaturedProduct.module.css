@@ -292,7 +292,7 @@
 
 .footer {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 1rem;
   margin-top: 1.5rem;
 }

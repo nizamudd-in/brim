@@ -6,8 +6,8 @@ import gsap from "gsap";
 import MagneticButton from "@/components/common/MagneticButton";
 import { DURATION, EASE, SCRUB } from "@/lib/motion";
 
-const VIDEO_INTRO_SRC = "/videos/hero-burger.mp4";
-const VIDEO_LOOP_SRC = "/videos/hero-loop.mp4";
+const VIDEO_INTRO_POSTER = "/videos/hero-burger-poster.webp";
+const VIDEO_LOOP_POSTER = "/videos/hero-loop-poster.webp";
 
 interface TimelineResult {
   ctx: gsap.Context;
@@ -166,24 +166,30 @@ export default function HeroVideo() {
       <div ref={videoWrapperRef} className={styles.videoWrapper}>
         <video
           ref={video1Ref}
-          src={VIDEO_INTRO_SRC}
+          poster={VIDEO_INTRO_POSTER}
           className={`${styles.videoElement} ${styles.video1}`}
-          preload="auto"
+          preload="metadata"
           muted={isMuted}
           playsInline
           onEnded={handleVideo1Ended}
           aria-hidden="true"
-        />
+        >
+          <source src="/videos/hero-burger.webm" type="video/webm" />
+          <source src="/videos/hero-burger.mp4" type="video/mp4" />
+        </video>
         <video
           ref={video2Ref}
-          src={VIDEO_LOOP_SRC}
+          poster={VIDEO_LOOP_POSTER}
           className={`${styles.videoElement} ${styles.video2}`}
-          preload="auto"
+          preload="metadata"
           muted={isMuted}
           playsInline
           loop
           aria-hidden="true"
-        />
+        >
+          <source src="/videos/hero-loop.webm" type="video/webm" />
+          <source src="/videos/hero-loop.mp4" type="video/mp4" />
+        </video>
       </div>
 
       <div className={styles.overlay} />

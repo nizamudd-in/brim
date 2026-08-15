@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import shared from "./shared.module.css";
 import styles from "./ScrollPlayVideo.module.css";
 
 interface ScrollPlayVideoProps {
-  src: string;
+  webmSrc: string;
+  mp4Src: string;
+  webmSrcMobile?: string;
+  mp4SrcMobile?: string;
+  poster: string;
   ariaLabel: string;
 }
 
@@ -23,12 +27,21 @@ interface ScrollPlayVideoProps {
  * NumberTicker uses IO instead of ScrollTrigger for its own visibility
  * check elsewhere in this codebase. Shared by every scroll-play video
  * section on the Franchise page so the behavior only lives in one place.
+ *
+ * Below the fold, so the video itself is not fetched at all until the
+ * section is close to entering the viewport (separate, more generous IO
+ * than the one that decides when to actually start playback) — `preload`
+ * stays "none" and the `<source>` tags aren't rendered until then, at
+ * which point `.load()` is called explicitly since a video element does
+ * not pick up `<source>` children added after its initial mount on its
+ * own.
  */
-export default function ScrollPlayVideo({ src, ariaLabel }: ScrollPlayVideoProps) {
+export default function ScrollPlayVideo({ webmSrc, mp4Src, webmSrcMobile, mp4SrcMobile, poster, ariaLabel }: ScrollPlayVideoProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hasStartedRef = useRef(false);
   const hasEndedRef = useRef(false);
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -50,7 +63,40 @@ export default function ScrollPlayVideo({ src, ariaLabel }: ScrollPlayVideoProps
     return () => ctx.revert();
   }, []);
 
+  // Begin fetching the video once the section is merely approaching the
+  // viewport (a generous rootMargin, well before it's actually visible) —
+  // separate from, and always firing ahead of, the stricter observer below
+  // that decides when to start playback.
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || shouldLoad) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    if (shouldLoad) videoRef.current?.load();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    // Gated on shouldLoad so this effect (and the observer it creates) only
+    // ever runs *after* the .load() effect above has already fired in the
+    // same commit — React guarantees effects run in declaration order, but
+    // two independent IntersectionObserver instances have no such guarantee
+    // between each other, so without this gate `.play()` could race ahead
+    // of `.load()` and get silently reset by it.
+    if (!shouldLoad) return;
     const video = videoRef.current;
     const section = sectionRef.current;
     if (!video || !section) return;
@@ -83,21 +129,30 @@ export default function ScrollPlayVideo({ src, ariaLabel }: ScrollPlayVideoProps
       video.removeEventListener("ended", handleEnded);
       observer.disconnect();
     };
-  }, []);
+  }, [shouldLoad]);
 
   return (
     <section ref={sectionRef} className={`${styles.section} ${shared.reveal}`} aria-label={ariaLabel}>
       <video
         ref={videoRef}
-        src={src}
+        poster={poster}
         className={styles.video}
         muted
         playsInline
         controls={false}
         loop={false}
-        preload="auto"
+        preload="none"
         aria-hidden="true"
-      />
+      >
+        {shouldLoad && (
+          <>
+            {webmSrcMobile && <source src={webmSrcMobile} type="video/webm" media="(max-width: 768px)" />}
+            <source src={webmSrc} type="video/webm" />
+            {mp4SrcMobile && <source src={mp4SrcMobile} type="video/mp4" media="(max-width: 768px)" />}
+            <source src={mp4Src} type="video/mp4" />
+          </>
+        )}
+      </video>
     </section>
   );
 }
