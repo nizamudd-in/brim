@@ -619,7 +619,7 @@
     "image": "/images/menu/dips.png",
     "halal": true,
     "tags": [],
-    "featured": true
+    "featured": false
   },
   {
     "id": "with-a-kick",
@@ -628,7 +628,7 @@
     "price": 2.45,
     "calories": 160,
     "category": "dips",
-    "image": "https://images.unsplash.com/photo-1592841200221-a6898f307baa?q=80&w=900",
+    "image": "/images/menu/with-a-kick.png",
     "halal": true,
     "tags": [
       "spicy"
